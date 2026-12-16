@@ -29,7 +29,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 </style>
 </head>
 <body>
-<div id="ver" aria-label="Version">v1.40</div>
+<div id="ver" aria-label="Version">v1.41</div>
 <style>
 #stage{position:fixed;inset:0}#stage canvas{display:block;width:100%;height:100%}
 #hud{position:fixed;top:10px;left:50%;transform:translateX(-50%);width:max-content;max-width:98vw;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;z-index:5}
@@ -240,6 +240,7 @@ body.tutMode #hint,body.tutMode #board,body.tutMode #hTO,body.tutMode #presnap{d
 /* no scrolling: lists that don't fit are paged, and the page shrinks a little as a last resort (see fitPanel) */
 #panel.tall{overflow:auto}
 .pgoff{display:none!important}
+.dcall{pointer-events:auto;display:block;width:100%;text-align:left;background:#1d2747;border:1px solid var(--line);border-radius:8px;padding:4px 8px;margin:0 0 4px;min-height:0;font-size:14px;font-weight:700;color:#fff}.dcall small{display:block;font-weight:500;font-size:11.5px;color:var(--quiet)}.dcall.on{background:var(--yel);color:#111}.dcall.on small{color:#3b3214}.dcall kbd{font:700 11px/1 ui-monospace,monospace;background:#2a3350;color:#fff;border-radius:4px;padding:1px 4px}
 .pager{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 0;font-size:14px;color:var(--quiet)}
 .pager button{min-height:30px;min-width:40px;padding:0 10px;background:#2a3456;border-radius:8px;font-size:18px;line-height:1}
 .pager span{min-width:52px;text-align:center;font-variant-numeric:tabular-nums}
@@ -316,8 +317,9 @@ table{width:100%;border-collapse:collapse;font-size:17px}th,td{padding:6px 6px;b
           <button class="pri" id="mNew">New career <small>pick a team</small></button>
           <button id="mCont" class="hidden">Continue career <small id="mContSub"></small></button>
           <button id="mQuick">Quick game <small>one game, no saves</small></button>
+          <button id="mDef">Defense game <small>stop six drives</small></button>
           <button id="mTut">Tutorial <small>learn by playing</small></button>
-          <button id="mHow" class="span2">How to play <small>controls and rules</small></button>
+          <button id="mHow">How to play <small>controls and rules</small></button>
         </div>
       </div>
       <div class="heroR">
@@ -335,6 +337,7 @@ table{width:100%;border-collapse:collapse;font-size:17px}th,td{padding:6px 6px;b
           <div class="setline"><span>Difficulty</span><span class="seg" id="sDiff"></span></div>
           <div class="setline"><span>Quarter length</span><span class="seg" id="sQlen"></span></div>
           <div class="setline"><span>Camera</span><span class="seg" id="sCam"></span></div>
+          <div class="setline"><span>Their drives</span><span class="seg" id="sDef"></span></div>
         </div>
         <div id="tips" aria-live="polite">
           <div class="tipHead"><b>Tip</b><span id="tipNum"></span><button id="tipNext" type="button" aria-label="Next tip">Next tip ›</button></div>
@@ -1450,6 +1453,7 @@ const GRAV = 10.7;   // gravity in yards per second squared
 // ---------- live play ----------
 function updateLive(dt) {
   if (play.kind === 'return') return updateReturn(dt);
+  if (G.dlive) return updateLiveDef(dt); // you're on defense
   play.t += dt; tickClock(dt);
   if (play.special) return updateSpecial(dt);
   const QB = O.QB, v = inputVec();
@@ -1522,7 +1526,7 @@ function integrate(dt) {
 }
 function setCarrier(p) {
   if (aiming) { aiming = null; hideAim(); }
-  play.carrier = p; p.hasBall = true; play.ballOwner = p; play.runT0 = play.t; p.reach = null; p.setMode('carry'); camMode = 'run'; p.jukeCd = 0; p.stiff = 0; G.stamina = G.stamina ?? 1;
+  play.carrier = p; p.hasBall = true; play.ballOwner = p; play.runT0 = play.t; p.reach = null; p.setMode('carry'); camMode = G.dlive ? 'def' : 'run'; p.jukeCd = 0; p.stiff = 0; G.stamina = G.stamina ?? 1;
   for (const d of def) d.react = play.t + (d.grp === 'DE' || d.grp === 'DT' ? rnd(0, 0.1) : rnd(0.2, 0.45)) / DIFF(); // second-level players read the play before they fill
   if (p === O.QB) for (const d of def) { // a scrambling quarterback gets swarmed: coverage comes off the receivers at once, and linemen fight off their blocks
     d.react = play.t + [rnd(0.12, 0.3), rnd(0.03, 0.15), rnd(0, 0.08)][settings.diff]; if (d.engaged && (d.grp === 'DE' || d.grp === 'DT')) d.shed = Math.min(d.shed, [rnd(0.4, 0.9), rnd(0.2, 0.6), rnd(0.1, 0.35)][settings.diff]);
@@ -1704,7 +1708,7 @@ function lineman(p, dt) {
   else { steer(p, t.pos.x + dx / dl * 0.95, t.pos.z + dz / dl * 0.95, 5.2, 26, dt); p.setMode('passset'); } // kick-slide to stay between the rusher and the quarterback
   const pocketDone = !run && play.t > [5.0, 4.2, 3.6][settings.diff]; // a pocket doesn't stand forever: after this nobody new gets picked up
   if (hdist(p.pos, t.pos) < 1.1 && t.free <= 0 && !pocketDone) {
-    const ol = G.roster.OL.stars, dlS = t.stars, base = (1 + 0.1 * (G.weight || 0)) * rnd(1.6, 3.5) * (0.7 + 0.12 * ol) / ((0.7 + 0.1 * dlS) * DIFF());
+    const ol = G.dlive ? G.oppR.off : G.roster.OL.stars, dlS = t.stars, base = (1 + 0.1 * (G.dlive ? 0 : G.weight || 0)) * rnd(1.6, 3.5) * (0.7 + 0.12 * ol) / ((0.7 + 0.1 * dlS) * DIFF());
     const again = Math.pow(0.5, t.blocks || 0); t.blocks = (t.blocks || 0) + 1; // the second block on the same rusher holds half as long, the third a quarter
     engage(p, t, (run ? base * 1.25 + 0.4 : base * (settings.diff === 2 ? 0.8 : 1)) * again); // hard: the pocket collapses sooner
   }
@@ -1717,7 +1721,7 @@ function engage(o, d, time) {
 function holdBlock(p, dt) {
   const d = p.engaged; if (!d || d.engaged !== p) { p.engaged = null; return; }
   if (play.kind === 'run' && (isOL(p.role) || p.role === 'TE')) { // drive block: run your feet, push him off the ball and out of the lane
-    const pd = p.push || { x: 1, z: 0 }, sp = 2.1 * (0.8 + 0.1 * G.roster.OL.stars) / (0.8 + 0.08 * d.stars);
+    const pd = p.push || { x: 1, z: 0 }, sp = 2.1 * (0.8 + 0.1 * (G.dlive ? G.oppR.off : G.roster.OL.stars)) / (0.8 + 0.08 * d.stars);
     move(d, pd.x * sp, pd.z * sp, 12, dt);
     p.pos.x = d.pos.x - pd.x * 0.82; p.pos.z = d.pos.z - pd.z * 0.82; p.vel.copy(d.vel);
     p.yaw = Math.atan2(-pd.z, pd.x); d.yaw = Math.atan2(pd.z, -pd.x);
@@ -1725,7 +1729,7 @@ function holdBlock(p, dt) {
   }
   if (play.carrier && play.phase === 'run') { // somebody is running with it (a scrambling quarterback, a back, a receiver after the catch): drive your man away from him
     const c = play.carrier, ax = d.pos.x - c.pos.x, az = d.pos.z - c.pos.z, al = Math.hypot(ax, az) || 1;
-    const sp = 1.7 * (0.85 + 0.06 * (isOL(p.role) ? G.roster.OL.stars : p.stars)) / (0.8 + 0.08 * d.stars);
+    const sp = 1.7 * (0.85 + 0.06 * (isOL(p.role) ? (G.dlive ? G.oppR.off : G.roster.OL.stars) : p.stars)) / (0.8 + 0.08 * d.stars);
     move(d, ax / al * sp, az / al * sp, 12, dt);
     p.pos.x = d.pos.x - ax / al * 0.85; p.pos.z = d.pos.z - az / al * 0.85; p.vel.copy(d.vel);
     p.yaw = Math.atan2(-az / al, ax / al); d.yaw = Math.atan2(az / al, -ax / al);
@@ -1767,6 +1771,7 @@ function defenseAI(dt) {
   }
   for (const d of def) {
     if (d.benched) continue;
+    if (G.dlive && d === G.ctlD && (G.ctlIdle <= 0.6 || d.dvT > 0 || d.down)) continue; // you have him
     if (d.getUp > 0) { d.getUp -= dt; if (d.getUp <= 0) { d.down = false; d.stun = 0.25; d.setMode('run'); } }
     if (d.down || d.wrapping) continue;
     if (d.tackleCd > 0) d.tackleCd -= dt; if (d.free > 0) d.free -= dt;
@@ -1805,6 +1810,14 @@ function defenseAI(dt) {
     if (phase === 'air' && play.flight) {
       const to = play.flight.to;
       if (d.breakOn && play.airT > d.react) { steer(d, to.x, to.z, d.spd * 0.97 * aiSprint(d, true, dt), 16, dt); continue; }
+    }
+    if (G.dlive && G.dCall === 'run' && phase === 'handoff' && (d.grp === 'LB' || d.role === 'S1') && play.t > 0.2) { steer(d, O.RB.pos.x + 1, O.RB.pos.z, d.spd, 18, dt); d.setMode('run'); continue; } // run stop: fill the hole
+    if (G.dlive && d.zone) { // zone: each man guards an area and closes on the receiver who comes into it
+      const zs = { CB1: [9, -0.62], CB2: [9, 0.62], S1: [16, -0.32], S2: [16, 0.32], LBW: [5.5, -0.3], LBM: [6, 0], LBS: [5.5, 0.3] }[d.role] || [6, 0];
+      const zx = play.losX + zs[0], zz = clamp(G.ballZ * 0.3 + zs[1] * HALF_W, -HALF_W + 2, HALF_W - 2);
+      let near = null, nd = 8; for (const r of eligible()) { if (!r.route || r.down) continue; const dd = Math.hypot(r.pos.x - zx, r.pos.z - zz); if (dd < nd) { nd = dd; near = r; } }
+      if (near) steer(d, near.pos.x + 1.0, near.pos.z * 0.8 + zz * 0.2, d.spd * 0.97, 16, dt); else steer(d, zx, zz, d.spd * 0.85, 12, dt);
+      d.setMode('run'); continue;
     }
     const man = { CB1: O.WR1, CB2: O.WR2, S1: O.WR3, LBS: O.TE, LBW: O.RB }[d.role];
     if (man && man.route) {
@@ -1913,12 +1926,12 @@ function releaseBall(pd) {
   const pressured = def.some(x => !x.engaged && !x.down && hdist(x.pos, QB.pos) < 3);
   // how far off target it can sail: less for a better quarterback, more on the run, under pressure or past his range, and
   // less when you've locked on to a receiver
-  const err = 0.65 * (pd.lock ? 0.8 : 1) * (1 - 0.08 * (G.film || 0)) * d * (0.006 + (5 - G.roster.QB.stars) * 0.006) * (moving ? 1.5 : 1) * (pressured ? 1.4 : 1) * (pd.bullet ? 0.85 : 1) * (cr.over ? 1.8 : 1);
+  const err = 0.65 * (pd.lock ? 0.8 : 1) * (1 - 0.08 * (G.dlive ? 0 : G.film || 0)) * d * (0.006 + (5 - (G.dlive ? QB.stars : G.roster.QB.stars)) * 0.006) * (moving ? 1.5 : 1) * (pressured ? 1.4 : 1) * (pd.bullet ? 0.85 : 1) * (cr.over ? 1.8 : 1);
   const ang = Math.random() * Math.PI * 2, mag = err * Math.sqrt(Math.random());
   const to = new V3(target.x + Math.cos(ang) * mag, 1.25, target.z + Math.sin(ang) * mag);
   const T = flightTime(d, pd.bullet), apex = apexFor(d, pd.bullet);
   play.flight = { from, to, T, apex, t: 0, bullet: pd.bullet, done: false };
-  play.phase = 'air'; play.airT = 0; QB.hasBall = false; play.ballOwner = null; camMode = settings.fp ? 'catch' : 'air'; G.stats.att++; tutEvent('throw');
+  play.phase = 'air'; play.airT = 0; QB.hasBall = false; play.ballOwner = null; if (G.dlive) camMode = 'def'; else { camMode = settings.fp ? 'catch' : 'air'; G.stats.att++; } tutEvent('throw');
   // every receiver who can get there runs at the ball; the one you aimed at is yours to steer
   let best = pd.lock && !pd.lock.down ? pd.lock : null, bd = 1e9;
   for (const r of eligible()) {
@@ -1957,20 +1970,21 @@ function updateFlight(dt) {
   if (Math.abs(f.to.z) > HALF_W || f.to.x > 60) { flash('Out of bounds'); return; }
   const near = (list, ok, bonus) => { let b = null, bd = 1e9; for (const p of list) { if (!ok(p) || (p.down && !p.diving)) continue; const d = hdist(p.pos, f.to) - bonus(p); if (d < bd) { bd = d; b = p; } } return b ? { p: b, d: bd } : null; };
   const rr = near(off, p => p.role !== 'QB' && !isOL(p.role), p => (p.diving ? 0.8 : 0) + (p.star ? 0.35 : 0));
-  const dd = near(def, p => p.grp !== 'DE' && p.grp !== 'DT', () => 0);
-  const intercept = p => { play.flight = null; p.hasBall = true; play.ballOwner = p; G.stats.int++; endPlay({ kind: 'int', x: p.pos.x, z: p.pos.z, who: p }); if (G.tut) p.setMode('celebrate'); else play.intCeleb = interceptionCeleb(p, def); tutEvent('airEnd', 'int'); };
+  const mine = p => G.dlive && p === G.ctlD;
+  const dd = near(def, p => (p.grp !== 'DE' && p.grp !== 'DT') || mine(p), p => mine(p) ? (play.jumpT > 0 ? 0.9 : 0.35) : 0);
+  const intercept = p => { play.flight = null; p.hasBall = true; play.ballOwner = p; if (!G.dlive) G.stats.int++; else if (p === G.ctlD) hype(1); endPlay({ kind: 'int', x: p.pos.x, z: p.pos.z, who: p }); if (G.tut) p.setMode('celebrate'); else play.intCeleb = interceptionCeleb(p, def); tutEvent('airEnd', 'int'); };
   if (dd && dd.d < 1.0 && (!rr || dd.d < rr.d - 0.2)) {
-    if (chance(0.3 + 0.06 * dd.p.stars + (DIFF() - 1) - (f.bullet ? 0.08 : 0))) return intercept(dd.p);
-    flash('Broken up!'); dd.p.setMode('catch'); return;
+    if (chance(0.3 + 0.06 * dd.p.stars + (DIFF() - 1) * (G.dlive ? -1 : 1) - (f.bullet ? 0.08 : 0) + (mine(dd.p) && play.jumpT > 0 ? 0.15 : 0))) return intercept(dd.p);
+    flash(mine(dd.p) ? 'You broke it up!' : 'Broken up!'); dd.p.setMode('catch'); return;
   }
   if (rr && rr.d < 1.6) {
     let pc = (G.tut ? 0.2 : 0) + 0.74 + 0.055 * rr.p.stars + (rr.p.star ? 0.04 : 0) + ((G.morale ?? 60) - 55) / 900 - (rr.d > 1.0 ? 0.14 : 0) - (f.bullet ? 0.04 : 0);
     if (dd && dd.d < 1.6) pc -= 0.22 - 0.03 * (rr.p.stars - dd.p.stars);
     if (chance(clamp(pc, 0.15, 0.98))) {
-      const r = rr.p; play.flight = null; play.catchSpot = r.pos.x; G.stats.comp++;
+      const r = rr.p; play.flight = null; play.catchSpot = r.pos.x; if (!G.dlive) G.stats.comp++;
       if (r.down && r.diving <= 0) { r.down = false; }
       setCarrier(r); r.setMode(r.diving > 0 ? 'dive' : 'catch'); r.catchT = r.diving > 0 ? 0 : 0.28; play.phase = 'run'; catchBurst(r);
-      if (settings.fp) { camMode = 'catch'; play.catchCamUntil = play.t + 0.6; } // see the catch, then glide into his eyes
+      if (settings.fp && !G.dlive) { camMode = 'catch'; play.catchCamUntil = play.t + 0.6; } // see the catch, then glide into his eyes
       flash(r.diving > 0 ? 'Diving catch!' : r.star ? 'Star catch!' : 'Caught it!'); hype(0.6); tutEvent('catch'); tutEvent('airEnd', 'catch');
       return;
     }
@@ -1994,7 +2008,7 @@ function tryTackles(c) {
     const type = cv < 1 ? 'front' : along > 0.45 ? 'front' : along < -0.35 ? 'behind' : 'side';
     let p = { front: 0.86, side: 0.8, behind: 0.64 }[type];
     if (d.breakdown) p += 0.06; else if (Math.hypot(d.vel.x, d.vel.z) > d.spd * 0.95) p -= 0.08; // flying in out of control
-    p += 0.05 * (d.stars - c.stars) + (settings.diff - 1) * 0.05;
+    p += 0.05 * (d.stars - c.stars) + (settings.diff - 1) * 0.05 * (G.dlive ? -1 : 1) + (G.dlive && d === G.ctlD ? 0.08 : 0);
     const helpers = def.filter(o => o !== d && !o.down && !o.engaged && hdist(o.pos, c.pos) < 2.2).length; p += 0.15 * helpers; // gang tackle
     if (helpers >= 2) p = Math.max(p, 0.95);
     if (c.spinT > 0) p -= 0.25; if (c.juke > 0) p -= 0.12;
@@ -2021,7 +2035,7 @@ function startTackle(d, c, type) {
   d.wrapping = true; d.setMode('wrap', { side: sideSign }); c.setMode('wrapped', { dir: type === 'front' ? -1 : 1, side: type === 'side' ? -sideSign : 0 });
   d.yaw = Math.atan2(-(c.pos.z - d.pos.z), c.pos.x - d.pos.x);
   hype(type === 'front' ? 0.6 : 0.45);
-  if (chance(0.012 + ((G.morale ?? 60) < 35 ? 0.02 : 0) + (type === 'side' ? 0.01 : 0))) { flash('Fumble!'); return endPlay({ kind: 'fumble', x: spot, z: c.pos.z }); }
+  if (chance((G.dlive ? 0.016 + (d === G.ctlD ? 0.01 : 0) : 0.012 + ((G.morale ?? 60) < 35 ? 0.02 : 0)) + (type === 'side' ? 0.01 : 0))) { flash(G.dlive ? 'Fumble! You forced it!' : 'Fumble!'); return endPlay({ kind: 'fumble', x: spot, z: c.pos.z }); }
   if (spot <= -50) return endPlay({ kind: 'safety' });
   if (spot >= 50) return endPlay({ kind: 'td', x: 50.5, z: c.pos.z }); // he's brought down with the ball over the goal line: touchdown
   endPlay({ kind: 'tackle', x: spot, z: c.pos.z, how: type });
@@ -2048,7 +2062,7 @@ function checkLive() {
     for (const d of def) {
       if (d.down || d.engaged || d.stun > 0) continue;
       if (hdist(d.pos, QB.pos) < 0.95) {
-        G.stats.sacks++; const behindQB = d.pos.x < QB.pos.x - 0.2;
+        if (!G.dlive) G.stats.sacks++; else if (d === G.ctlD) flash('You sacked him!'); const behindQB = d.pos.x < QB.pos.x - 0.2;
         d.wrapping = true; d.setMode('wrap'); QB.setMode('wrapped', { dir: behindQB ? 1 : -1 });
         play.tackle = { d, c: QB, type: behindQB ? 'behind' : 'front', t: 0, vx: behindQB ? 2 : -1.2, vz: 0, side: 0 };
         hype(0.6);
@@ -2085,17 +2099,19 @@ function endPlay(res) {
   if (G.twoMinPending) later(1.25, twoMinuteWarning);
   const gain = res.x !== undefined ? Math.round(xToYard(res.x) - G.los) : 0;
   const spotY = res.x !== undefined ? clamp(Math.round(xToYard(res.x)), 0, 100) : G.los;
-  const at = y => y <= 0 ? 'in your end zone' : y >= 100 ? 'in the end zone' : y === 50 ? 'at the 50' : y < 50 ? `at your ${y}` : `at their ${100 - y}`;
+  const at = G.dlive // on defense the yard lines are theirs
+    ? y => y <= 0 ? 'in their end zone' : y >= 100 ? 'in your end zone' : y === 50 ? 'at the 50' : y < 50 ? `at their ${y}` : `at your ${100 - y}`
+    : y => y <= 0 ? 'in your end zone' : y >= 100 ? 'in the end zone' : y === 50 ? 'at the 50' : y < 50 ? `at your ${y}` : `at their ${100 - y}`;
   const next = play.kind === 'return' ? '1st & 10' : G.pat ? '' : spotY >= G.firstLine ? 'First down!' : G.down >= 4 ? 'Turnover on downs' : `${ordinal(G.down + 1)} & ${G.firstLine >= 100 ? 'Goal' : G.firstLine - spotY}`;
   const how = res.kneel ? 'Victory formation' : { front: 'Stood up and driven back', side: 'Wrapped up from the side', behind: 'Pulled down from behind', dive: 'Dove forward for two more yards' }[res.how] || '';
   const incNext = G.down >= 4 ? 'Turnover on downs' : `${ordinal(G.down + 1)} & ${G.firstLine >= 100 ? 'Goal' : G.firstLine - G.los}`;
   const cap = t => t[0].toUpperCase() + t.slice(1);
-  const msgs = { td: ['TOUCHDOWN!', ''], inc: [res.spike ? 'Spiked: clock stopped' : 'Incomplete', G.pat ? '' : incNext], int: ['Intercepted!', 'Turnover'], sack: ['Sacked!', `Down ${at(spotY)} · ${next}`], fumble: ['Fumble!', 'Defense recovers'], safety: ['Safety!', 'Two points for them, and they get the ball: you kick to them from your 20'],
+  const msgs = { td: ['TOUCHDOWN!', ''], inc: [res.spike ? 'Spiked: clock stopped' : 'Incomplete', G.pat ? '' : incNext], int: G.dlive ? ['Interception!', 'Your ball'] : ['Intercepted!', 'Turnover'], sack: ['Sacked!', `Down ${at(spotY)} · ${next}`], fumble: G.dlive ? ['Fumble!', 'Your defense recovers: your ball'] : ['Fumble!', 'Defense recovers'], safety: G.dlive ? ['Safety!', 'Two points for you'] : ['Safety!', 'Two points for them, and they get the ball: you kick to them from your 20'],
     oob: ['Out of bounds', `${cap(at(spotY))} · ${next}`], recovered: [play.muff ? 'Muffed punt!' : 'Recovered by the kicking team', play.muff ? 'The kicking team falls on it: their ball' : 'Their ball'], downed: ['Downed', `${cap(at(spotY))} · 1st & 10`], touchback: ['Touchback', `Ball ${at(spotY)} · 1st & 10`], fair: ['Fair catch', `${cap(at(spotY))} · 1st & 10`], tackle: [`Down ${at(spotY)}`, next + (how ? ' · ' + how : '')] };
   const m = msgs[res.kind] || ['', ''];
   if (play.kind === 'return') { /* banner handled below */ }
   if (G.pat && res.kind !== 'td') banner('No good', 'Two-point try fails');
-  else if (res.kind === 'td') { if (G.pat) banner('Two points!', 'The conversion is good'); else tdBanner(G.home); }
+  else if (res.kind === 'td') { if (G.pat) banner('Two points!', 'The conversion is good'); else tdBanner(G.dlive ? G.away : G.home); }
   else if (m[0] || m[1]) banner(m[0], m[1]);
   if (res.kind === 'td') { hype(1); if (play.carrier) { // a different celebration each time: never the same one twice in a row
     const style = pickCeleb(); play.carrier.spikeNow = false;
@@ -2105,7 +2121,7 @@ function endPlay(res) {
   // a first down or a big gain: one time in five the ball carrier pops up and points the way the chains are moving
   if (!G.pat && !G.tut && play.kind !== 'return' && play.carrier && play.carrier.side === 'O' && ['tackle', 'oob'].includes(res.kind) && (spotY >= G.firstLine || gain >= 15) && chance(0.2)) play.fdCeleb = true;
   else if (gain >= 15) hype(0.8);
-  const yards = res.kind === 'inc' || res.kind === 'int' || res.kind === 'sack' || res.kind === 'safety' ? 0 : gain;
+  const yards = G.dlive || res.kind === 'inc' || res.kind === 'int' || res.kind === 'sack' || res.kind === 'safety' ? 0 : gain;
   if (yards && play.kind === 'pass' && play.catchSpot !== null) G.stats.passYds += yards;
   else if (yards && play.kind === 'pass' && play.carrier === O.QB) G.stats.rushYds += yards;
   else if (yards && play.kind === 'run') G.stats.rushYds += yards;
@@ -2160,6 +2176,7 @@ function resolvePlay() {
   mode = 'wait';
   const r = play.result; let spot = r.x !== undefined ? clamp(Math.round(xToYard(r.x)), 0, 100) : G.los;
   if (G.tut) return tutAfterPlay(r, spot);
+  if (G.dlive) return resolveDefPlay(r, spot);
   maybeInjury(r);
   if (play.kind === 'return') {
     G.returning = false;
@@ -2209,6 +2226,7 @@ function maybeInjury(r) {
   G.injNote = `${was} is hurt and out for the game${G.career ? ` (${weeks} week${weeks === 1 ? '' : 's'})` : ''}. #${sub.num} ${sub.name} (${starStr(sub.stars)}) comes in.`;
 }
 function nextSnap() {
+  if (G.dlive) return defNextSnap();
   mode = 'presnap'; setFormation(); G.sprintP = O.QB; G.sprintOn = false; G.playClock = PLAY_CLOCK; clearFlag();
   if (G.toPending) { G.toPending = false; if (G.clockRun && !G.pat && G.toLeft > 0) useTimeout(true); else later(0.3, () => flash('The clock had already stopped: timeout saved')); }
   if (G.injNote) { const n = G.injNote; G.injNote = null; later(0.25, () => banner('Injury', n, 3200)); } G.presnapRun = 0; G.presnapAt = performance.now(); fpYaw = 0; ui.setPhase(); updateHUD();
@@ -2240,7 +2258,7 @@ function lateWindow() { // out of bounds stops the clock until the snap only in 
   return false;
 }
 function stepClock(dt) { // returns true when the two-minute warning is reached
-  if (G.tut || G.clock <= 0) return false;
+  if (G.tut || G.noClock || G.clock <= 0) return false;
   const before = G.clock; G.clock = Math.max(0, G.clock - dt);
   if ((G.qtr === 2 || G.qtr === 4) && !G.twoMin[G.qtr] && before > twoMinAt() && G.clock <= twoMinAt()) { G.twoMin[G.qtr] = true; return true; }
   return false;
@@ -2249,7 +2267,9 @@ function tickClock(dt) { if (stepClock(dt)) G.twoMinPending = true; } // during 
 function twoMinuteWarning() { G.clockRun = false; G.twoMinPending = false; banner('Two-minute warning', 'The clock stops until the snap'); updateHUD(); }
 function updatePresnap(dt) {
   if (!G.tut && G.playClock !== undefined && !ui.modalOpen) { G.playClock -= dt; if (G.playClock <= 0) { G.playClock = 0; return preSnapFoul('delay'); } }
+  if (G.dlive) { updatePresnapDef(dt); if (mode !== 'presnap') return; }
   for (const p of allPlayers()) {
+    if (G.dlive && p === G.ctlD) continue; // you're moving him
     const to = p.shiftTo;
     if (!to) { move(p, 0, 0, 10, dt); continue; }
     if (Math.hypot(to.x - p.pos.x, to.z - p.pos.z) < 0.12) { // set in his new spot
@@ -2268,6 +2288,7 @@ function updatePresnap(dt) {
 }
 function periodEnd(cont) {
   mode = 'wait'; G.toPending = false;
+  if (G.dlive && G.qtr !== 1 && G.qtr !== 3) leaveDef(); // halftime or the end: everyone off the field
   if (G.qtr === 1 || G.qtr === 3) { G.qtr++; G.clock = G.qlen * 60; banner(`End of the ${ordinal(G.qtr - 1)} quarter`, ''); updateHUD(); return later(0.9, cont); }
   if (G.qtr === 2) {
     G.qtr = 3; G.clock = G.qlen * 60; G.toLeft = G.toMax; updateHUD(); banner('Halftime', `${G.home.name} ${G.score[0]} · ${G.away.name} ${G.score[1]}`);
@@ -2288,7 +2309,7 @@ function possessionOver(side) {
   return false;
 }
 function consumeTime(sec) {
-  if (G.tut) return false;
+  if (G.tut || G.noClock) return false;
   if ((G.qtr === 2 || G.qtr === 4) && !G.twoMin[G.qtr] && G.clock > twoMinAt() && G.clock - sec <= twoMinAt()) { G.twoMin[G.qtr] = true; G.clock = twoMinAt(); ui.tickerLine('Two-minute warning'); updateHUD(); return false; }
   G.clock -= sec;
   if (G.clock > 0) return false;
@@ -3138,6 +3159,7 @@ function genDrive(startYard) {
   return { plays, outcome };
 }
 function oppDrive(startYard, lead) {
+  if (defPlaying()) return startDefDrive(startYard, lead);
   G.toPending = false;
   startYard = clamp(Math.round(startYard), 1, 99);
   mode = 'sim'; G.poss = 'opp'; G.returning = false; aiming = null; hideAim(); clearRoutes(); losLine.visible = false; fdLine.visible = false; simFast = false;
@@ -3307,6 +3329,282 @@ function huddle(x) {
   if (kicker) kicker.root.visible = false;
 }
 
+// ---------- defense: you play their drives ----------
+// With Defense set to Play (and always in the defense game), the other team's drives are played live instead of
+// simulated. The same engine runs both sides: their offense is the computer (a quarterback who drops back, reads his
+// receivers and throws to the open one or takes off, backs who hit the hole, runners who look for room), and you are one
+// of your eleven defenders, the one in the green ring. Before the snap you pick the call; at any time E switches you to
+// the man nearest the ball. The field turns around so their offense comes at you from the far end.
+const DEF_CALLS = [
+  { k: 'man', name: 'Man coverage', what: 'Each back and linebacker takes a receiver' },
+  { k: 'zone', name: 'Zone', what: 'Everyone guards an area, then breaks on the ball' },
+  { k: 'blitz', name: 'Blitz', what: 'Linebackers rush the QB; man coverage behind' },
+  { k: 'run', name: 'Run stop', what: 'Linebackers and a safety crowd the line' },
+];
+const DEF_LABEL = { DE1: 'Defensive end', DE2: 'Defensive end', DT1: 'Defensive tackle', DT2: 'Defensive tackle', LBW: 'Weak-side linebacker', LBM: 'Middle linebacker', LBS: 'Strong-side linebacker', CB1: 'Cornerback', CB2: 'Cornerback', S1: 'Safety', S2: 'Free safety' };
+const DEF_ORDER = ['LBM', 'LBW', 'LBS', 'S1', 'S2', 'CB1', 'CB2', 'DE1', 'DT1', 'DT2', 'DE2'];
+const defPlaying = () => !!G && !G.tut && (!!G.defOnly || !!settings.defense);
+function flipField(on) { field.rotation.z = on ? Math.PI : 0; }
+// their offense in road whites, your defense in your colours
+function makeDefTeams() {
+  [...off, ...def].forEach(p => p.dispose()); if (kicker) { kicker.dispose(); kicker = null; }
+  const oR = G.oppR.off + [-0.3, 0, 0.3][settings.diff], dR = G.roster.DEF ? G.roster.DEF.stars : 3, mine = G.defense || null;
+  const oNum = { QB: [3, 19], RB: [20, 39], WR1: [10, 19], WR2: [80, 89], WR3: [11, 18], TE: [81, 89], OL: [60, 79] };
+  off = OFF_ROLES.map(role => {
+    const sl = slotOf(role), st = clamp(Math.round((oR + rnd(-0.7, 0.7)) * 2) / 2, 1, 5), r = oNum[sl] || [10, 99];
+    const p = new Player(G.away, role, 'D', r[0] + Math.floor(Math.random() * (r[1] - r[0])), st, fakeName());
+    p.spd = BASE_SPD[sl] * (0.88 + 0.04 * st) * DIFF(); return p;
+  });
+  const slotOfDef = { DE1: 'DE', DE2: 'DE', DT1: 'DT', DT2: 'DT', LBW: 'LB', LBM: 'LB', LBS: 'LB', CB1: 'CB', CB2: 'CB', S1: 'S', S2: 'S' }, used = new Set();
+  def = DEF_ROLES.map(role => {
+    const g2 = slotOfDef[role];
+    let who = mine ? mine.find(x => x.k === g2 && !used.has(x) && !(x.inj > 0)) : null; if (who) used.add(who); // in a career, your real defenders
+    const st = who ? who.stars : clamp(Math.round((dR + rnd(-0.6, 0.6)) * 2) / 2, 1, 5);
+    const num = who ? who.num : { DE: 90, DT: 92, LB: 50, CB: 20, S: 30 }[g2] + Math.floor(Math.random() * 8);
+    const p = new Player(G.home, role, 'O', num, st, who ? who.name : fakeName());
+    p.grp = g2; p.spd = BASE_SPD[g2] * (0.88 + 0.04 * st); return p;
+  });
+  O = {}; off.forEach(p => O[p.role] = p); D = {}; def.forEach(p => D[p.role] = p);
+}
+function startDefDrive(startYard, lead) {
+  G.toPending = false; aiming = null; hideAim(); clearRoutes(); ui.ticker(false); timers = timers.filter(t => !t.def);
+  G.dlive = true; G.poss = 'opp'; G.returning = false; G.simBallYard = null; G.pat = false;
+  G.los = clamp(Math.round(startYard), 1, 99); G.down = 1; G.firstLine = Math.min(G.los + 10, 100); G.ballZ = 0; G.clockRun = false;
+  makeDefTeams(); flipField(true); G.ctlD = null; G.dCall = G.dCall || 'man';
+  banner(`${G.away.name} ball`, lead || "You're on defense: pick a call, then stop them", 1800);
+  defNextSnap();
+}
+// their drive is over: put your offense back on the field
+function leaveDef() { if (!G || !G.dlive) return; G.dlive = false; G.ctlD = null; flipField(false); ctlRing.visible = false; makeTeams(); }
+function defNextSnap() {
+  mode = 'presnap'; play = null; clearFlag(); G.playClock = PLAY_CLOCK; G.presnapRun = 0; G.presnapAt = performance.now(); G.sprintOn = false;
+  if (G.down === 4) { const c = oppFourth(); if (c !== 'go') { mode = 'wait'; return later(0.6, () => oppKick(c)); } }
+  const x0 = yardToX(G.los), bz = G.ballZ, fi = Math.floor(Math.random() * FORMATIONS.length), f = FORMATIONS[fi]; G.form = fi;
+  for (const p of off) { const s = offSpot(p, f); p.place(s.x, s.z, 0); p.goTo = null; p.route = undefined; p.setMode(s.mode); p.dvT = 0; p.leadOn = null; }
+  for (const p of def) { const s = defSpot(p, q => q.pos); p.place(s.x, s.z, Math.PI); p.lag = new V3(s.x, 0, s.z); p.free = 0; p.tackleCd = 0; p.react = 0; p.blitz = false; p.zone = false; p.dvT = 0; p.setMode(s.mode); }
+  if (G.dCall === 'run') { const s1 = D.S1; s1.place(x0 + 5.5, clamp(bz + (s1.pos.z > bz ? 2 : -2), -HALF_W + 2, HALF_W - 2), Math.PI); s1.setMode('crouch'); } // the safety walks down into the box
+  G.runCall = pick(RUNS);
+  assignRoutes(); clearRoutes(); // their routes are their secret
+  const togo = G.firstLine - G.los, passP = togo >= 8 ? 0.66 : togo <= 2 ? 0.3 : 0.55;
+  G.aiCall = chance(passP) ? 'pass' : 'run'; G.aiSnapT = rnd(6, 10); G.dCallSet = false;
+  G.ctlD = D[G.ctlRole || 'LBM'] || D.LBM; G.ctlIdle = 9;
+  losLine.position.x = x0; fdLine.position.x = yardToX(G.firstLine); losLine.visible = true; fdLine.visible = G.firstLine < 100;
+  ball.visible = true; ball.position.set(x0 - 0.3, 0.12, bz); ball.rotation.set(0, 0, 0);
+  camMode = 'def'; snapCamera(); ui.setPhase(); updateHUD(); renderPlaylist();
+}
+function setDefCall(k) {
+  if (!G || !G.dlive || mode !== 'presnap') return;
+  G.dCall = k; const c = DEF_CALLS.find(x => x.k === k);
+  flash(`Call: ${c.name}`); renderPlaylist();
+  if (!G.dCallSet) { G.dCallSet = true; G.aiSnapT = Math.min(G.aiSnapT, rnd(1.6, 2.6)); } // they snap soon after you're set
+  if (k === 'run' && D.S1) { const x0 = yardToX(G.los); D.S1.shiftTo = { x: x0 + 5.5, z: clamp(G.ballZ + (D.S1.pos.z > G.ballZ ? 2 : -2), -HALF_W + 2, HALF_W - 2), yaw: Math.PI, mode: 'crouch' }; }
+}
+function updatePresnapDef(dt) { // you can move your man before the snap; crossing the line is offside
+  G.aiSnapT -= dt;
+  const d = G.ctlD, v = inputVec(), x0 = yardToX(G.los);
+  if (d) {
+    if (v.any) { move(d, -v.fx * d.spd * 0.55, -v.fz * d.spd * 0.55, 20, dt); d.setMode('run'); } else { move(d, 0, 0, 14, dt); if (Math.hypot(d.vel.x, d.vel.z) < 0.4 && d.anim.mode === 'run') d.setMode(d.grp === 'DE' || d.grp === 'DT' ? 'stance3' : 'crouch'); }
+    d.pos.x += d.vel.x * dt; d.pos.z = clamp(d.pos.z + d.vel.z * dt, -HALF_W + 0.5, HALF_W - 0.5);
+    if (Math.hypot(d.vel.x, d.vel.z) > 0.4) d.yaw = angLerp(d.yaw, Math.atan2(-d.vel.z, d.vel.x), damp(10, dt)); else d.yaw = angLerp(d.yaw, Math.PI, damp(6, dt));
+    if (d.pos.x < x0 + 0.4) {
+      if (settings.diff === 2 && performance.now() - (G.presnapAt || 0) > 450) return preSnapFoul('offside'); // hard: over the line before the snap
+      d.pos.x = x0 + 0.4; d.vel.x = Math.max(0, d.vel.x); // easier levels: he just stops at the line
+    }
+  }
+  if (G.aiSnapT <= 0) return snapDef();
+}
+function snapDef() {
+  snap(G.aiCall); if (!play || mode !== 'live') return;
+  play.readAt = [1.55, 1.25, 1.0][settings.diff] + rnd(0, 0.35); play.holdMax = rnd(2.6, 3.6); play.dcall = G.dCall;
+  for (const d of def) {
+    d.zone = G.dCall === 'zone';
+    d.blitz = G.dCall === 'blitz' && (d.role === 'LBW' || d.role === 'LBS' || (d.role === 'LBM' && chance(0.5)));
+    if (G.dCall === 'run' && (d.grp === 'LB' || d.role === 'S1')) d.react = 0.05;
+  }
+  G.ctlIdle = 9; camMode = 'def'; ui.setPhase(); renderPlaylist();
+}
+// their quarterback: drop back, read the receivers, throw to the open one. Pressure hurries him; a long wait makes him run
+function qbAI(dt) {
+  const QB = O.QB; if (!QB.hasBall || play.pending || QB.down) return;
+  let nr = null, nd = 1e9; for (const d of def) { if (d.down || d.engaged || d.benched) continue; const dd = hdist(d.pos, QB.pos); if (dd < nd) { nd = dd; nr = d; } }
+  if (play.t < 0.75) steer(QB, play.losX - 7, G.ballZ, QB.spd * 0.85, 20, dt);
+  else if (nr && nd < 4.2) { const ax = QB.pos.x - nr.pos.x, az = QB.pos.z - nr.pos.z, al = Math.hypot(ax, az) || 1; steer(QB, QB.pos.x + ax / al * 2.5, clamp(QB.pos.z + az / al * 2.5, -HALF_W + 3, HALF_W - 3), QB.spd * 0.8, 18, dt); }
+  else move(QB, 0, 0, 10, dt);
+  if (play.t < play.readAt) return;
+  const need = G.firstLine - G.los, opts = [];
+  for (const r of eligible()) {
+    if (!r.route || r.down || r.benched) continue;
+    let sep = 99; for (const d of def) if (!d.down) sep = Math.min(sep, hdist(d.pos, r.pos));
+    const depth = r.pos.x - play.losX, far = hdist(r.pos, QB.pos);
+    if (far > armRange(false) - 3) continue;
+    opts.push({ r, sep, sc: Math.min(sep, 6) + (depth >= need ? 1.4 : 0) + clamp(depth, -2, 18) * 0.06 - (depth < -1 ? 1 : 0) });
+  }
+  opts.sort((a, b) => b.sc - a.sc);
+  const best = opts[0], pressured = nd < 2.4, open = [3.0, 2.6, 2.2][settings.diff];
+  if (best && (best.sep > open || (pressured && best.sep > 1.5) || play.t > play.holdMax)) {
+    QB.setMode('throw'); QB.anim.t = 0.2;
+    return releaseBall({ target: leadFor(best.r, QB.pos, best.sep < 2.4, 0), bullet: best.sep < 2.4, lock: best.r });
+  }
+  if (play.t > play.holdMax + 0.9 || (pressured && !best && play.t > play.readAt + 0.6)) { setCarrier(QB); play.phase = 'run'; play.runAim = QB.pos.z; } // nobody open: he takes off
+}
+// their ball carrier: every few moments he picks the lane toward your end zone with the most room in it, hits the hole
+// first, and puts a move on a tackler who squares him up
+function carrierAI(c, dt) {
+  if (c.diving > 0 || c.diveFrom) return controlCarrier(c, { fx: 0, fz: 0, any: false }, dt);
+  if (c.catchT > 0) { c.catchT -= dt; if (c.catchT <= 0) c.setMode('carry'); }
+  if (c.stiff > 0) c.stiff -= dt; c.anim.stiff = c.stiff; if (c.jukeCd > 0) c.jukeCd -= dt;
+  c.laneT = (c.laneT || 0) - dt;
+  if (c.laneT <= 0 || c.headA === undefined) {
+    c.laneT = 0.2; let best = 0, bs = -1e9;
+    for (const a of [-1.2, -0.85, -0.55, -0.3, 0, 0.3, 0.55, 0.85, 1.2]) {
+      const hx = Math.cos(a), hz = Math.sin(a); let room = 12;
+      for (const d of def) {
+        if (d.down || d.benched) continue; const tied = d.engaged ? 3 : 1;
+        for (const L of [2.5, 6]) room = Math.min(room, Math.hypot(d.pos.x - (c.pos.x + hx * L), d.pos.z - (c.pos.z + hz * L)) * tied * (L > 3 ? 1.25 : 1));
+      }
+      const edge = HALF_W - Math.abs(c.pos.z + hz * 6);
+      let sc = Math.min(room, 10) - (edge < 3 ? (3 - edge) * 2 : 0) - Math.abs(a) * 0.8 + (c.headA !== undefined && Math.abs(a - c.headA) < 0.3 ? 0.6 : 0);
+      if (play.runAim !== undefined && play.t - (play.runT0 ?? 0) < 0.7) sc -= Math.abs(c.pos.z + hz * 3 - play.runAim) * 0.45; // hit the hole first
+      if (sc > bs) { bs = sc; best = a; }
+    }
+    c.headA = best;
+  }
+  let near = null, nd = 2.4;
+  for (const d of def) { if (d.down || d.engaged || d.benched) continue; const dd = hdist(d.pos, c.pos); if (dd < nd && d.pos.x > c.pos.x - 0.5) { nd = dd; near = d; } }
+  if (near && c.jukeCd <= 0 && !c.juke && chance(dt * (1.0 + 0.35 * (c.stars - 3)))) doMove();
+  const spr = aiSprint(c, true, dt), contact = def.filter(d => !d.down && !d.engaged && hdist(d.pos, c.pos) < 0.95).length;
+  const spd = c.spd * 0.96 * spr * (c.stiff > 0 ? 0.7 : 1) * (c.spinT > 0 ? 0.55 : 1) * Math.max(0.35, 1 - 0.28 * contact);
+  let hx = Math.cos(c.headA), hz = Math.sin(c.headA), acc = runAccel(c);
+  if (c.juke > 0) { c.juke -= dt; hz = c.jukeDir * 0.95; hx = Math.max(hx, 0.35) * 0.6; acc = 30; c.anim.lean = -c.jukeDir * 0.35; } else c.anim.lean = 0;
+  move(c, hx * spd, hz * spd, acc, dt);
+}
+// your man: W A S D moves him (the camera looks up the field at their offense, so W runs at them). Let go of the keys
+// for a moment and the computer plays him like everyone else
+function userDefender(dt) {
+  const d = G.ctlD; if (!d || d.benched) return;
+  G.sprintP = d; const v = inputVec();
+  G.ctlIdle = v.any ? 0 : (G.ctlIdle || 0) + dt;
+  if (d.down) { if (d.getUp > 0) { d.getUp -= dt; if (d.getUp <= 0) { d.down = false; d.stun = 0.2; d.setMode('run'); } } return; }
+  if (d.wrapping) return;
+  if (d.dvT > 0) { // a diving tackle
+    d.dvT -= dt; const e = 1 - Math.pow(clamp(d.dvT / 0.4, 0, 1), 2);
+    d.pos.x = d.dvFrom.x + d.dvVec.x * e; d.pos.z = d.dvFrom.z + d.dvVec.z * e; d.vel.set(0, 0, 0);
+    const c = play.carrier; if (c && !c.down && !play.tackle && hdist(d.pos, c.pos) < 1.35) { d.dvT = 0; return userTackle(d, c, true); }
+    if (d.dvT <= 0) { d.dvT = 0; d.down = true; d.getUp = 0.75; d.setMode('down', { dir: 1 }); }
+    return;
+  }
+  if (G.ctlIdle > 0.6) return; // hands off: the computer has him
+  if (d.tackleCd > 0) d.tackleCd -= dt; if (d.free > 0) d.free -= dt;
+  if (d.stun > 0) { d.stun -= dt; move(d, d.vel.x * 0.5, d.vel.z * 0.5, 12, dt); if (d.stun <= 0) d.setMode('run'); return; }
+  if (d.engaged) { d.shed -= dt * 2.4; if (d.shed <= 0) release(d); return; } // fighting off a block: keep pushing and you shed it faster
+  const b = sprintBoost(dt, d);
+  move(d, -v.fx * d.spd * b, -v.fz * d.spd * b, runAccel(d) + 6, dt);
+  const c = play.carrier; d.breakdown = !!(c && hdist(d.pos, c.pos) < 2.0);
+  d.setMode(d.breakdown ? 'breakdown' : 'run');
+  if (play.jumpT > 0) d.reach = ball.position;
+}
+function userTackle(d, c, diving) {
+  const cv = Math.hypot(c.vel.x, c.vel.z) || 1, dist = hdist(d.pos, c.pos) || 1, along = (c.vel.x * (d.pos.x - c.pos.x) + c.vel.z * (d.pos.z - c.pos.z)) / (cv * dist);
+  const type = cv < 1 || along > 0.45 ? 'front' : along < -0.35 ? 'behind' : 'side';
+  const p = clamp(0.74 + 0.05 * (d.stars - c.stars) - 0.05 * (settings.diff - 1) + (diving ? 0.06 : 0) - (c.spinT > 0 ? 0.22 : 0) - (c.juke > 0 ? 0.1 : 0) - (type === 'behind' ? 0.1 : 0), 0.3, 0.95);
+  if (chance(p)) { hype(0.7); flash(pick(['Big hit!', 'You made the tackle!', 'Wrapped him up!'])); return startTackle(d, c, type); }
+  d.tackleCd = 1.0; if (diving) { d.down = true; d.getUp = 0.9; d.setMode('down', { dir: 1 }); } else { d.stun = 0.5; d.setMode('stumble', { dir: Math.sign(d.pos.z - c.pos.z) || 1 }); }
+  flash('Missed tackle!');
+}
+function updateLiveDef(dt) {
+  play.t += dt; tickClock(dt);
+  const QB = O.QB;
+  if (play.snapT < 0.18) { play.snapT += dt; if (play.snapT >= 0.18) { QB.hasBall = true; play.ballOwner = QB; } }
+  if (play.phase === 'handoff') { // the back takes the handoff heading for the hole
+    const rb = O.RB; steer(rb, play.losX - 1.2, play.gapZ, rb.spd * 0.8, 20, dt); steer(QB, play.losX - 5.2, G.ballZ + 0.3, 3, 20, dt);
+    if (play.t > 0.5 && QB.hasBall) { QB.hasBall = false; setCarrier(rb); play.phase = 'run'; play.runAim = play.gapZ; }
+  } else if (play.phase === 'dropback') qbAI(dt);
+  if (play.phase === 'run' && play.carrier && mode === 'live') carrierAI(play.carrier, dt);
+  if (play.jumpT > 0) play.jumpT -= dt;
+  offenseAI(dt); userDefender(dt); defenseAI(dt);
+  integrate(dt); separate(); updateFlight(dt);
+  if (mode === 'live') checkLive();
+}
+// Space: jump for a pass in the air near you, or launch a diving tackle at the ball carrier (or at a quarterback in the pocket)
+function defAction() {
+  if (!G || !G.dlive || mode !== 'live' || !play) return;
+  const d = G.ctlD; if (!d || d.down || d.engaged || d.wrapping || d.dvT > 0 || d.stun > 0) return;
+  G.ctlIdle = 0;
+  if (play.phase === 'air' && play.flight && hdist(d.pos, play.flight.to) < 5.5) { play.jumpT = 0.6; d.setMode('catch'); d.reach = ball.position; flash('Up for the ball!'); return; }
+  const c = play.carrier || (play.phase === 'dropback' && O.QB.hasBall ? O.QB : null);
+  const dx = c ? c.pos.x - d.pos.x : 0, dz = c ? c.pos.z - d.pos.z : 0, dl = Math.hypot(dx, dz), sp = Math.hypot(d.vel.x, d.vel.z);
+  const ux = c && dl < 4.5 ? dx / dl : sp > 0.5 ? d.vel.x / sp : -1, uz = c && dl < 4.5 ? dz / dl : sp > 0.5 ? d.vel.z / sp : 0;
+  d.dvT = 0.4; d.dvFrom = { x: d.pos.x, z: d.pos.z }; d.dvVec = { x: ux * 2.4, z: uz * 2.4 }; d.yaw = Math.atan2(-uz, ux); d.vel.set(0, 0, 0); d.setMode('dive');
+}
+// E: take over the defender nearest the ball (before the snap it goes through your linebackers, safeties, corners and line in turn)
+function switchDefender() {
+  if (!G || !G.dlive || !(mode === 'presnap' || mode === 'live' || mode === 'dead')) return;
+  let next = null;
+  if (mode === 'presnap') { const i = DEF_ORDER.indexOf(G.ctlD ? G.ctlD.role : 'LBM'); next = D[DEF_ORDER[(i + 1) % DEF_ORDER.length]]; }
+  else {
+    const tgt = play && play.carrier ? play.carrier.pos : play && play.flight ? play.flight.to : ball.position; let bd = 1e9;
+    for (const d of def) { if (d === G.ctlD || d.down || d.benched || d.wrapping) continue; const dd = hdist(d.pos, tgt); if (dd < bd) { bd = dd; next = d; } }
+  }
+  if (!next) return;
+  if (G.ctlD && G.ctlD.dvT > 0) return; // mid-dive: finish it first
+  G.ctlD = next; G.ctlRole = next.role; G.ctlIdle = mode === 'presnap' ? 9 : 0;
+  flash(`You: ${DEF_LABEL[next.role]} #${next.num}`); renderPlaylist();
+}
+// their fourth down, the way a coach decides it
+function oppFourth() {
+  const y = G.los, togo = G.firstLine - y, fgDist = Math.round(100 - y + 17), behindBy = G.score[0] - G.score[1], late = G.qtr >= 4 && G.score[1] < G.score[0];
+  const goForIt = (togo <= 1 && y >= 40) || (togo <= 2 && y >= 60 && fgDist > 50) || (late && behindBy > 3 && G.clock < 150);
+  if (!goForIt && fgDist <= 56 && !(late && behindBy > 3)) return 'fg';
+  if (!goForIt && y <= 65) return 'punt';
+  return 'go';
+}
+// they punt or try a field goal: acted out the same way as their simulated drives, then you return it or take over
+function oppKick(kind) {
+  const y = G.los, fgDist = Math.round(100 - y + 17), dd = `4th & ${G.firstLine >= 100 ? 'Goal' : G.firstLine - y}`;
+  const ok = kind === 'fg' && chance(clamp(0.99 - (fgDist - 20) * 0.013 + 0.02 * (G.oppR.off - 3), 0.35, 0.98));
+  if (G.defOnly) { // the defense game: no returns, just the result
+    if (ok) addScore(1, 3);
+    banner(kind === 'punt' ? 'They punt' : ok ? 'Field goal is good' : 'Field goal is no good', kind === 'punt' ? 'Your defense held: a stop!' : `${fgDist} yards`);
+    return afterDefPossession(null, kind === 'fg' && ok ? 'fg' : 'stop');
+  }
+  leaveDef();
+  const pl = kind === 'fg' ? { kind: ok ? 'fg' : 'fgmiss', from: y, to: y, dd, text: `${fgDist}-yard field goal is ${ok ? 'good' : 'no good'}` } : { kind: 'punt', from: y, to: y, dd, text: 'They punt' };
+  mode = 'sim'; simFast = false; ui.ticker(true, `${G.away.city} ${G.away.name} · fourth down`);
+  sim = { plays: [pl], i: 0, outcome: pl.kind, halted: false, perPlay: () => 0 };
+  camMode = 'simcam'; ui.setPhase(); updateHUD(); setupSimPlay(pl);
+}
+// the end of a play on defense, NFL rules from their side of the ball
+function resolveDefPlay(r, spot) {
+  switch (r.kind) {
+    case 'td': addScore(1, 6); return oppPat();
+    case 'safety': return defSafety();
+    case 'int': case 'fumble': if (possessionOver('opp')) return; return afterDefPossession(() => startUserDrive(clamp(100 - spot, 1, 99)), 'stop');
+  }
+  if ((r.kind === 'sack' || r.kind === 'tackle' || r.kind === 'oob') && spot <= 0) return defSafety();
+  if (r.kind !== 'inc') G.ballZ = clamp(r.z ?? 0, -HASH, HASH);
+  if (spot >= 100) { addScore(1, 6); return oppPat(); }
+  if (spot >= G.firstLine) { G.down = 1; G.los = spot; G.firstLine = Math.min(spot + 10, 100); } else { G.down++; G.los = spot; }
+  if (G.down > 4) { banner('Turnover on downs!', 'Your defense held: your ball'); if (possessionOver('opp')) return; return afterDefPossession(() => startUserDrive(clamp(100 - spot, 1, 99)), 'stop'); }
+  if (G.clock <= 0) return periodEnd(() => defNextSnap());
+  defNextSnap();
+}
+function defSafety() { addScore(0, 2); banner('Safety!', 'Two points for you, and they kick to you'); if (G.ot) { leaveDef(); return endGame(); } afterDefPossession(() => kickoffTo('user', 20), 'stop'); }
+function oppPat() {
+  later(1.4, () => { const ok = chance(0.94); if (ok) addScore(1, 1); banner(ok ? 'Extra point is good' : 'Extra point is no good', `${G.away.name} ${G.score[1]}`);
+    if (possessionOver('opp')) return; later(1.0, () => afterDefPossession(() => kickoffTo('user'), 'td')); });
+}
+// their possession is over: back to your offense, or in the defense game their next drive
+function afterDefPossession(next, outcome) {
+  leaveDef();
+  if (G.defOnly) {
+    const dd = G.dd; if (outcome === 'stop') dd.stops++; dd.results.push(outcome); dd.drive++;
+    if (dd.drive > dd.of) return later(1.4, endGame);
+    return later(1.6, () => startDefDrive(25, `Drive ${dd.drive} of ${dd.of}`));
+  }
+  if (G.clock <= 0) return periodEnd(next);
+  later(0.4, next);
+}
+
 // ---------- the referee and pre-snap fouls ----------
 // He stands behind the offense, trails the play, and throws a yellow flag for a foul. Every pre-snap foul costs 5 yards
 // (NFL: false start, delay of game, offside and encroachment are all 5-yard fouls), or half the distance to the goal
@@ -3375,7 +3673,7 @@ function preSnapFoul(kind) {
 // Two a half. Before the snap a timeout stops the clock right away. Call one during a play and it's saved for the moment
 // the play ends, so the clock stops at the whistle and doesn't run while you line up again.
 function callTimeout() {
-  if (!G || G.tut || G.toLeft <= 0 || G.poss !== 'user' || G.pat) return;
+  if (!G || G.tut || G.toLeft <= 0 || (G.poss !== 'user' && !G.dlive) || G.pat) return;
   if (mode === 'presnap') { if (G.clockRun) useTimeout(false); else flash('The clock is already stopped'); return; }
   if ((mode === 'live' || mode === 'dead') && play && play.kind !== 'return' && !G.toPending) {
     G.toPending = true; flash('Timeout called: the clock stops when the play ends'); updateHUD();
@@ -3388,7 +3686,7 @@ function useTimeout(afterPlay) {
 // Audible: the offense shifts into a different formation (everyone jogs to his new spot and the defense moves with
 // them), with new routes and a new run call
 function audible() {
-  if (mode !== 'presnap' || G.audibles <= 0 || G.pat || G.tut) return;
+  if (mode !== 'presnap' || G.audibles <= 0 || G.pat || G.tut || G.dlive) return;
   G.audibles--;
   let i = G.form || 0; while (i === (G.form || 0)) i = Math.floor(Math.random() * FORMATIONS.length);
   G.form = i; const f = FORMATIONS[i];
@@ -3470,7 +3768,7 @@ function updateMarkers() {
   const ours = G && G.poss === 'user' && !G.returning && (mode === 'presnap' || ((mode === 'live' || mode === 'dead') && play && play.kind !== 'return'));
   const QB = O.QB, RB = O.RB;
   qbRing.visible = !!(ours && QB && !QB.down); if (qbRing.visible) qbRing.position.set(QB.pos.x, 0.045, QB.pos.z);
-  const cr = play && play.ctlRec; ctlRing.visible = !!(!isTouch && mode === 'live' && play && play.phase === 'dropback' && cr && !cr.down); if (ctlRing.visible) ctlRing.position.set(cr.pos.x, 0.044, cr.pos.z); // green: the arrow-key receiver
+  const cr = G && G.dlive && (mode === 'presnap' || mode === 'live' || mode === 'dead') ? G.ctlD : null; ctlRing.visible = !!cr; if (cr) ctlRing.position.set(cr.pos.x, 0.044, cr.pos.z); // green: your defender
   rbRing.visible = !!(ours && RB && !RB.down && !RB.benched); if (rbRing.visible) rbRing.position.set(RB.pos.x, 0.045, RB.pos.z);
   let rec = null;
   if (aiming && aiming.lock) rec = aiming.lock;
@@ -3490,7 +3788,7 @@ function updateMarkers() {
   landDot.visible = landRing.visible;
   if (landRing.visible) { const pz = 1 + 0.18 * Math.sin(performance.now() / 110); landRing.scale.set(pz, pz, 1); landDot.position.set(landRing.position.x, 0.046, landRing.position.z); }
   if (burst.userData.t < 0.5) { burst.userData.t += 1 / 60; const k = burst.userData.t / 0.5; burst.visible = true; burst.scale.set(1 + 3 * k, 1 + 3 * k, 1); burst.material.opacity = 0.9 * (1 - k); } else burst.visible = false;
-  const showOpen = mode === 'live' && play && play.phase === 'dropback' && QB && QB.hasBall;
+  const showOpen = mode === 'live' && play && play.phase === 'dropback' && QB && QB.hasBall && !G.dlive;
   const recs = showOpen ? eligible().filter(r => r.route) : [];
   openMarks.forEach((mk, i) => {
     const r = recs[i]; mk.visible = !!r; if (!r) return;
@@ -3562,6 +3860,11 @@ function updateCamTargets() {
     const b = ball.position, dir = play && play.kind === 'return' ? -1 : 1;
     if (dir < 0) { camT.set(b.x - 16, 8 + b.y * 0.5, b.z * 0.6); lookT.set(b.x + 2, b.y * 0.5, b.z * 0.7); }
     else { camT.set(b.x - 16, 6 + b.y * 0.6, b.z * 0.6); lookT.set(b.x + 6, b.y * 0.6, b.z * 0.7); }
+  } else if (camMode === 'def' && G && G.dlive) {
+    const x0 = yardToX(G.los), c = G.ctlD ? G.ctlD.pos : { x: x0 + 5, z: G.ballZ };
+    const b = mode === 'presnap' || !play ? { x: x0, z: G.ballZ } : play.carrier ? play.carrier.pos : play.flight ? play.flight.to : ball.position;
+    const front = Math.max(c.x, b.x), span = clamp(Math.abs(c.x - b.x) + Math.abs(c.z - b.z) * 0.5, 0, 24);
+    camT.set(front + 11 + span * 0.35, 8.5 + span * 0.25, lerp(c.z, b.z, 0.45) * 0.8); lookT.set(b.x - 5, 0.5, lerp(c.z, b.z, 0.6) * 0.85);
   } else if (camMode === 'simcam') {
     const b = ball.position; camT.set(b.x + 1, 14, clamp(b.z + 25, 18, 32)); lookT.set(b.x - 3, 0.5, b.z * 0.85);
   } else {
@@ -3599,7 +3902,7 @@ function updateCamera(dt) {
     fov = Math.max(baseFovV, fp === O.QB && play && play.phase === 'dropback' ? 80 : 74);
   } else {
     updateCamTargets();
-    const rate = { catch: 5.5, qb: 5, air: 4, run: 6.5, kick: 4, ballcam: 3, puntcam: 1.6, covercam: 2.4, simcam: 2.5, orbit: 1.2 }[camMode] || 3;
+    const rate = { catch: 5.5, qb: 5, air: 4, run: 6.5, kick: 4, ballcam: 3, puntcam: 1.6, covercam: 2.4, simcam: 2.5, orbit: 1.2, def: 4 }[camMode] || 3;
     camPos.lerp(camT, damp(mode === 'dead' ? rate * 0.5 : rate, dt)); camLook.lerp(lookT, damp(rate * 1.3, dt));
   }
   if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = lerp(camera.fov, fov, damp(8, dt)); camera.updateProjectionMatrix(); }
@@ -3669,13 +3972,16 @@ const ui = {
     const inGame = !!G && ['presnap', 'live', 'dead', 'kick', 'sim', 'wait', 'over'].includes(mode);
     show('#hud', inGame); show('#miniWrap', inGame && mode !== 'over'); show('#presnap', mode === 'presnap' && !this.modalOpen);
     const covering = mode === 'kick' && !!kick && !!kick.cover && !kick.over; // you're running down the field on your own punt
-    show('#touch', isTouch && (mode === 'live' || covering));
-    { const sb = document.querySelector('#acts [data-a=dive]'); if (sb) sb.textContent = mode === 'live' && play && play.kind === 'return' && play.phase === 'kickair' && !play.kickoff ? 'Fair catch' : 'Dive'; }
+    const onD = !!(G && G.dlive);
+    show('#touch', isTouch && (mode === 'live' || covering || (onD && mode === 'presnap')));
+    { const sb = document.querySelector('#acts [data-a=dive]'); if (sb) sb.textContent = onD ? (play && play.phase === 'air' ? 'Jump' : 'Dive') : mode === 'live' && play && play.kind === 'return' && play.phase === 'kickair' && !play.kickoff ? 'Fair catch' : 'Dive'; }
+    { const mb = document.querySelector('#acts [data-a=move]'); if (mb) mb.textContent = onD ? 'Switch' : 'Move'; }
     show('#bView', inGame && mode !== 'over'); $('#bView').textContent = settings.fp ? 'Camera: first person (V)' : 'Camera: behind (V)'; show('#meters', mode === 'live' && !!play && !play.special && ['run', 'air', 'dropback', 'kickair', 'loose'].includes(play.phase) || covering); // the sprint bar, whenever you control someone
     show('#hint', inGame && mode !== 'over');
     if (!G) return;
     if (mode !== 'sim') show('#ticker', false);
     if (mode === 'presnap') {
+      show('#bAud', !G.dlive);
       $('#bAud').innerHTML = `Audible <small>(C) ${G.audibles} left</small>`; $('#bAud').disabled = G.audibles <= 0 || G.pat;
       $('#bTO').innerHTML = `Timeout <small>(T) ${G.toLeft} left</small>`; $('#bTO').disabled = G.toLeft <= 0 || !G.clockRun;
     }
@@ -3691,10 +3997,12 @@ const ui = {
       cover: kick && kick.onside
         ? (k ? 'You are the kicker: get to the ball after it goes 10 yards. Dive on it.' : '<kbd>W A S D</kbd> run · <kbd>Space</kbd> dive on the ball (after 10 yards)')
         : (k ? 'You are the kicker: run down and tackle the returner. Dive to tackle.' : '<kbd>W A S D</kbd> run · run into the returner to tackle · <kbd>Space</kbd> dive'),
-      sim: '' };
-    let key = mode === 'presnap' ? 'presnap' : covering ? 'cover' : mode === 'kick' ? (kick && kick.punt && kick.stage === 'fly' ? '' : 'kick') : mode === 'sim' ? 'sim' : play && (mode === 'live' || mode === 'dead') ? (play.kind === 'return' && play.phase === 'kickair' ? 'ret' : play.kind === 'return' && (play.phase === 'roll' || play.phase === 'loose') ? play.phase : play.phase === 'air' ? 'air' : play.phase === 'run' || play.phase === 'handoff' ? 'run' : 'dropback') : '';
+      sim: '',
+      dpre: k ? 'You\'re on defense. Pick a call in the play list; Switch changes your player. Don\'t cross the line before the snap.' : 'Defense: <kbd>1</kbd>-<kbd>4</kbd> pick a call · <kbd>E</kbd> switch player · <kbd>W A S D</kbd> move him (stay behind the line)',
+      dlive: k ? 'Joystick moves your defender. Switch: the man nearest the ball. Dive tackles; Jump goes for a pass.' : '<kbd>W A S D</kbd> move · <kbd>E</kbd> switch to the man nearest the ball · <kbd>Space</kbd> dive tackle, or jump for a pass · <kbd>Shift</kbd> sprint' };
+    let key = G.dlive && mode === 'presnap' ? 'dpre' : G.dlive && (mode === 'live' || mode === 'dead') ? 'dlive' : mode === 'presnap' ? 'presnap' : covering ? 'cover' : mode === 'kick' ? (kick && kick.punt && kick.stage === 'fly' ? '' : 'kick') : mode === 'sim' ? 'sim' : play && (mode === 'live' || mode === 'dead') ? (play.kind === 'return' && play.phase === 'kickair' ? 'ret' : play.kind === 'return' && (play.phase === 'roll' || play.phase === 'loose') ? play.phase : play.phase === 'air' ? 'air' : play.phase === 'run' || play.phase === 'handoff' ? 'run' : 'dropback') : '';
     $('#hint').innerHTML = h[key] || '';
-    show('#hint', inGame && !!h[key] && !(isTouch && (key === 'run' || key === 'dropback') && window.innerWidth < 900));
+    show('#hint', inGame && !!h[key] && !(isTouch && (key === 'run' || key === 'dropback' || key === 'dlive') && window.innerWidth < 900));
   },
 };
 let hudCache = {};
@@ -3706,10 +4014,13 @@ function updateHUD() {
   A.querySelector('.ab').textContent = G.home.id; B.querySelector('.ab').textContent = G.away.id;
   A.querySelector('.pts').textContent = G.score[0]; B.querySelector('.pts').textContent = G.score[1];
   A.classList.toggle('hasball', G.poss === 'user'); B.classList.toggle('hasball', G.poss === 'opp'); // (not 'pos': that's the roster badge style, a 40px box that hid the score)
-  setText('hClock', fmtClock(G.clock)); $('#hClock').classList.toggle('stopped', !G.clockRun && mode === 'presnap'); // a paused clock shows in amber
+  setText('hClock', G.noClock ? `${G.dd.stops} stop${G.dd.stops === 1 ? '' : 's'}` : fmtClock(G.clock)); $('#hClock').classList.toggle('stopped', !G.clockRun && mode === 'presnap'); // a paused clock shows in amber
   setText('hQtr', G.qtr <= 4 ? ordinal(G.qtr) + ' quarter' : G.qtr === 5 ? 'Overtime' : `${G.qtr - 4}OT`);
   if (G.returning) { setText('hDown', play && play.kickoff ? 'Kickoff return' : 'Punt return'); setText('hBall', 'Your ball'); }
-  else if (G.poss === 'user') {
+  else if (G.dlive) {
+    setText('hDown', `${ordinal(Math.min(G.down, 4))} & ${G.firstLine >= 100 ? 'Goal' : G.firstLine - G.los}`);
+    setText('hBall', G.defOnly ? `Drive ${G.dd.drive} of ${G.dd.of}` : G.los === 50 ? 'Ball on 50' : G.los < 50 ? `Their ${G.los}` : `Your ${100 - G.los}`);
+  } else if (G.poss === 'user') {
     setText('hDown', G.pat ? 'Two-point try' : `${ordinal(Math.min(G.down, 4))} & ${G.firstLine >= 100 ? 'Goal' : G.firstLine - G.los}`);
     setText('hBall', G.los === 50 ? 'Ball on 50' : G.los < 50 ? `Own ${G.los}` : `Opp ${100 - G.los}`);
   } else { setText('hDown', `${G.away.name} ball`); const y = Math.round(G.simBallYard ?? 25); setText('hBall', y === 50 ? 'On 50' : y < 50 ? `Their ${y}` : `Your ${100 - y}`); }
@@ -3725,17 +4036,17 @@ function drawMini() {
   const dpr = Math.min(window.devicePixelRatio || 1, 2), r = mini.getBoundingClientRect();
   const w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
   if (mini.width !== w || mini.height !== h) { mini.width = w; mini.height = h; }
-  const c = mctx, s = w / 120, X = x => (x + 60) * s, Z = z => (z + HALF_W) * s, rad = Math.max(2.4 * dpr, s * 0.85);
+  const fl = !!G.dlive, c = mctx, s = w / 120, X = x => ((fl ? -x : x) + 60) * s, Z = z => ((fl ? -z : z) + HALF_W) * s, rad = Math.max(2.4 * dpr, s * 0.85);
   for (let i = 0; i < 12; i++) { c.fillStyle = i % 2 ? '#2c7a31' : '#348a3a'; c.fillRect(i * 10 * s, 0, 10 * s + 1, h); }
-  c.fillStyle = G.home.c1; c.fillRect(0, 0, 10 * s, h); c.fillStyle = G.away.c1; c.fillRect(110 * s, 0, 10 * s, h);
+  c.fillStyle = G.home.c1; c.fillRect(0, 0, 10 * s, h); c.fillStyle = G.away.c1; c.fillRect(110 * s, 0, 10 * s, h); // your end zone on the left, theirs on the right (on defense too: the map turns with the field)
   c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = Math.max(1, dpr * 0.8);
   for (let y = 10; y <= 110; y += 10) { c.beginPath(); c.moveTo(y * s, 0); c.lineTo(y * s, h); c.stroke(); }
   c.fillStyle = 'rgba(255,255,255,.55)'; c.font = `700 ${8 * dpr}px "Barlow Condensed", sans-serif`; c.textAlign = 'center';
   for (let y = 20; y <= 100; y += 10) c.fillText(String(y <= 60 ? y - 10 : 110 - y), y * s, h - 3 * dpr);
   const line = (x, col, wd) => { c.strokeStyle = col; c.lineWidth = wd * dpr; c.beginPath(); c.moveTo(X(x), 0); c.lineTo(X(x), h); c.stroke(); };
-  if (G.poss === 'user' && mode !== 'sim') { line(yardToX(G.los), '#3b82f6', 2); if (G.firstLine < 100 && !G.pat) line(yardToX(G.firstLine), '#ffd23f', 2); }
+  if ((G.poss === 'user' || G.dlive) && mode !== 'sim') { line(yardToX(G.los), '#3b82f6', 2); if (G.firstLine < 100 && !G.pat) line(yardToX(G.firstLine), '#ffd23f', 2); }
   // routes of the current play
-  const showRoutes = mode === 'presnap' || ((mode === 'live' || mode === 'dead') && play && play.kind === 'pass');
+  const showRoutes = !G.dlive && (mode === 'presnap' || ((mode === 'live' || mode === 'dead') && play && play.kind === 'pass'));
   if (showRoutes) {
     c.setLineDash([3 * dpr, 2.5 * dpr]); c.lineWidth = 1.6 * dpr;
     for (const p of eligible()) {
@@ -3752,7 +4063,7 @@ function drawMini() {
   }
   // players
   const dot = (p, fillC, strokeC) => { if (!p.root.visible) return; c.beginPath(); c.arc(X(p.pos.x), Z(p.pos.z), rad, 0, Math.PI * 2); c.fillStyle = fillC; c.fill(); c.lineWidth = dpr; c.strokeStyle = strokeC; c.stroke(); };
-  def.forEach(p => dot(p, '#eeeee8', G.away.c1)); off.forEach(p => dot(p, G.home.c1, G.home.c2)); if (kicker && kicker.root.visible) dot(kicker, G.home.c1, G.home.c2);
+  [...def, ...off].forEach(p => p.team === G.home ? dot(p, G.home.c1, G.home.c2) : dot(p, '#eeeee8', G.away.c1)); if (kicker && kicker.root.visible) dot(kicker, G.home.c1, G.home.c2);
   // where you are: the player you control
   let you = null;
   if (mode === 'presnap' || (play && (play.phase === 'dropback' || play.phase === 'handoff'))) you = O.QB;
@@ -3760,6 +4071,7 @@ function drawMini() {
   if (play && play.kind === 'return' && play.phase === 'kickair') you = play.returner;
   if (play && play.carrier) you = play.carrier;
   if (mode === 'kick' && kicker) you = kicker;
+  if (G.dlive) you = G.ctlD;
   if (you && mode !== 'sim') {
     const pulse = 1 + 0.25 * Math.sin(performance.now() / 160);
     c.strokeStyle = '#ffd23f'; c.lineWidth = 2 * dpr; c.beginPath(); c.arc(X(you.pos.x), Z(you.pos.z), rad * 2.1 * pulse, 0, Math.PI * 2); c.stroke();
@@ -3777,6 +4089,14 @@ function drawMini() {
 function renderPlaylist() {
   const el = $('#playlist'); if (!G) return;
   if (mode === 'kick' && kick && !kick.punt) { $('#mmHead').textContent = kick.pat ? 'Extra point' : 'Field goal'; el.innerHTML = `<div class="note">${kick.dist} yards. Kicker #${G.roster.K.num} ${esc(G.roster.K.name)}, ${starStr(G.roster.K.stars)}.</div>`; return; }
+  if (G.dlive) { // your defensive call
+    const cur = DEF_CALLS.find(x => x.k === G.dCall) || DEF_CALLS[0], me = G.ctlD;
+    $('#mmHead').textContent = mode === 'presnap' ? 'Your call' : `Defense: ${cur.name}`;
+    el.innerHTML = (mode === 'presnap' ? DEF_CALLS.map((x, i) => `<button class="dcall${G.dCall === x.k ? ' on' : ''}" data-dc="${x.k}">${isTouch ? '' : `<kbd>${i + 1}</kbd> `}${x.name}<small>${x.what}</small></button>`).join('') : `<div class="note">${esc(cur.what)}.</div>`)
+      + (me ? `<div class="note">You: ${esc(DEF_LABEL[me.role])} #${me.num}${isTouch ? '' : ' · E switches'}</div>` : '');
+    el.querySelectorAll('[data-dc]').forEach(b => b.addEventListener('click', () => setDefCall(b.dataset.dc)));
+    return;
+  }
   if (G.returning) { const rr = (play && play.returner) || O.WR3; $('#mmHead').textContent = play && play.kickoff ? 'Kickoff return' : 'Punt return'; el.innerHTML = `<div class="pl"><i style="background:${ROUTE_COL.WR3}"></i><span>Returner #${rr.num}</span><b>${play && play.carrier ? 'Running' : 'Fielding'}</b></div><div class="note">Your blockers pick up the coverage team.</div>`; return; }
   if (mode === 'sim' || G.poss !== 'user') { const cur = sp && sp.pl; $('#mmHead').textContent = 'Opponent drive'; el.innerHTML = `<div class="note">${cur ? esc({ pass: 'Pass play', run: 'Run play', sack: 'Pass play', inc: 'Pass play', int: 'Pass play', fumble: 'Run play', fg: 'Field goal try', punt: 'Punt' }[cur.kind] || '') + ' · ' : ''}your defense unit is rated ${starStr(G.roster.DEF.stars)}.</div>`; return; }
   const tgt = play && play.phase === 'air' ? play.target : aiming && aiming.lock ? aiming.lock : null;
@@ -3800,6 +4120,13 @@ window.addEventListener('keydown', e => {
   keys[code] = true;
   if (ui.modalOpen) { const n = { Digit1: 0, Digit2: 1, Digit3: 2, Numpad1: 0, Numpad2: 1, Numpad3: 2 }[code]; if (n !== undefined) ui.choose(n); return; }
   if (code === 'KeyV' && G) { toggleView(); return; }
+  if (G && G.dlive && (mode === 'presnap' || mode === 'live' || mode === 'dead')) { // on defense: a call, switch, dive or jump
+    if (mode === 'presnap') { const n = { Digit1: 0, Digit2: 1, Digit3: 2, Digit4: 3, Numpad1: 0, Numpad2: 1, Numpad3: 2, Numpad4: 3 }[code]; if (n !== undefined) return setDefCall(DEF_CALLS[n].k); }
+    if (code === 'KeyT') return callTimeout();
+    if (code === 'KeyE' || code === 'KeyQ' || code === 'Tab') return switchDefender();
+    if (code === 'Space' && mode === 'live') return defAction();
+    return;
+  }
   if (mode === 'presnap') {
     if ((performance.now() - (G.presnapAt || 0) < 500 || tutBlocksSnap()) && ['Space', 'KeyR'].includes(code)) return; // a key still being hit from the last play must not snap the next one
     // hard: moving before the snap is a false start. (Only a fresh key press counts, not one still held from the last play.)
@@ -3827,6 +4154,7 @@ cvs.addEventListener('contextmenu', e => e.preventDefault());
 cvs.addEventListener('pointerdown', e => {
   if (e.pointerType === 'touch' && !isTouch) { isTouch = true; ui.setPhase(); }
   if (ui.modalOpen) return;
+  if (G && G.dlive) return; // on defense the computer snaps their ball
   if (mode === 'kick') { kickPress(); return; }
   if (mode === 'sim') { simFast = true; return; }
   const startAim = fromSnap => {
@@ -3867,7 +4195,7 @@ cvs.addEventListener('pointercancel', e => { if (aiming && e.pointerId === aimin
   joy.addEventListener('pointerup', je); joy.addEventListener('pointercancel', je);
   $('#acts').querySelectorAll('button').forEach(b => {
     const a = b.dataset.a;
-    b.addEventListener('pointerdown', e => { e.preventDefault(); if (a === 'move') doMove(); else if (a === 'dive') { if (play && play.kind === 'return' && play.phase === 'kickair') signalFairCatch(); else doDive(); } else if (a === 'sprint') touchState.sprint = true; });
+    b.addEventListener('pointerdown', e => { e.preventDefault(); if (a === 'move') { if (G && G.dlive) switchDefender(); else doMove(); } else if (a === 'dive') { if (G && G.dlive) defAction(); else if (play && play.kind === 'return' && play.phase === 'kickair') signalFairCatch(); else doDive(); } else if (a === 'sprint') touchState.sprint = true; });
     const up = () => { if (a === 'back') touchState.back = false; if (a === 'sprint') touchState.sprint = false; };
     b.addEventListener('pointerup', up); b.addEventListener('pointerleave', up); b.addEventListener('pointercancel', up);
   });
@@ -3886,6 +4214,7 @@ function startGame(cfg) {
   const qlen = settings.qlen, tos = 2; // two timeouts a half
   G = { home: cfg.home, away: cfg.away, roster: cfg.roster, oppR: cfg.oppR, score: [0, 0], qtr: 1, qlen, clock: qlen * 60, toMax: tos, toLeft: tos, audibles: 3 + (cfg.playbook || 0), cond: cfg.cond || 0, film: cfg.film || 0, weight: cfg.weight || 0, twoMin: {}, twoMinPending: false,
     morale: cfg.morale ?? 60, playoff: !!cfg.playoff, bench: (cfg.bench || []).slice(), injuries: [], injNote: null, career: !!cfg.bench, ot: false, stamina: 1, wind: rnd(-1, 1), onEnd: cfg.onEnd, poss: 'user', los: 25, down: 1, firstLine: 35, ballZ: 0, pat: false,
+    defOnly: !!cfg.defOnly, noClock: !!cfg.defOnly, dd: cfg.defOnly ? { drive: 1, of: 6, stops: 0, results: [] } : null, defense: cfg.defense || null, dlive: false,
     stats: { att: 0, comp: 0, passYds: 0, rushYds: 0, td: 0, int: 0, sacks: 0 } };
   hudCache = {};
   drawField(G.home, G.away); crowdTex.image = crowdCanvas([G.home.c1, G.home.c2, G.home.c1, G.away.c1]); crowdTex.needsUpdate = true;
@@ -3894,6 +4223,7 @@ function startGame(cfg) {
   G.tut = !!cfg.tutorial; if (G.tut) G.wind = 0; // a calm day for the practice kick
   const youRecv = G.tut || chance(0.5); G.firstRecv = youRecv ? 'user' : 'opp';
   mode = 'wait'; ui.setPhase(); updateHUD();
+  if (G.defOnly) { banner('Defense game', `${G.away.name} get six drives from their 25. Stop as many as you can.`, 2000); huddle(0); camMode = 'orbit'; return later(1.6, () => startDefDrive(25, 'Drive 1 of 6')); }
   if (G.tut) banner('Practice field', 'No defense, no clock', 1400);
   else banner(`${G.home.name} vs ${G.away.name}`, youRecv ? 'You won the toss and receive' : `${G.away.name} receive the opening kickoff`, 1400);
   huddle(0); camMode = 'orbit';
@@ -3901,13 +4231,14 @@ function startGame(cfg) {
 }
 function endGame() {
   if (mode === 'over') return;
+  leaveDef(); clearFlag();
   mode = 'over'; ui.ticker(false); ui.setPhase();
   const us = G.score[0], them = G.score[1], res = us > them ? 'W' : us < them ? 'L' : 'T';
   banner(res === 'W' ? 'Victory!' : res === 'L' ? 'Final' : 'Tie game', `${G.home.name} ${us} · ${G.away.name} ${them}`, 2000);
   drawBoard(G.home, G.away, us, them, 'FINAL');
   if (res === 'W') off.forEach(p => { p.down = false; p.setMode('celebrate', { style: pick(TD_CELEBS.filter(s => s !== 'dunk')) }); }); // everybody breaks out his own (one goalpost, so nobody dunks)
   camMode = 'orbit'; ball.visible = false; losLine.visible = fdLine.visible = false; clearRoutes();
-  later(2.0, () => G.onEnd({ res, us, them, stats: G.stats, away: G.away, injuries: G.injuries }));
+  later(2.0, () => G.onEnd({ res, us, them, stats: G.stats, away: G.away, injuries: G.injuries, dd: G.dd }));
 }
 
 // ---------- menus (2D) ----------
@@ -3917,11 +4248,13 @@ function segs() {
     el.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { settings[key] = +b.dataset.v; store.save('gd3d-settings', settings); segs(); })); };
   mk($('#sDiff'), [0, 1, 2], 'diff', v => ['Easy', 'Normal', 'Hard'][v]);
   mk($('#sQlen'), [1, 2, 3], 'qlen', v => v + ' min');
+  { const el = $('#sDef'); el.innerHTML = [false, true].map(v => `<button aria-pressed="${!!settings.defense === v}" data-v="${v}">${v ? 'Play it' : 'Watch'}</button>`).join('');
+    el.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { settings.defense = b.dataset.v === 'true'; store.save('gd3d-settings', settings); segs(); })); }
   const cam = $('#sCam'); cam.innerHTML = [false, true].map(v => `<button aria-pressed="${!!settings.fp === v}" data-v="${v}">${v ? 'First person' : 'Behind'}</button>`).join('');
   cam.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { settings.fp = b.dataset.v === 'true'; store.save('gd3d-settings', settings); segs(); }));
 }
 function showMenu() {
-  mode = 'menu'; G = null; play = null; timers = []; ui.setPhase(); show('#ticker', false); show('#kickui', false);
+  mode = 'menu'; G = null; play = null; timers = []; ui.setPhase(); show('#ticker', false); show('#kickui', false); flipField(false); clearFlag();
   if (tut) tut.on = false; $('#tut').classList.add('hidden'); tutHighlight([]); document.body.classList.remove('tutMode');
   [...off, ...def].forEach(p => p.dispose()); off = []; def = []; if (kicker) { kicker.dispose(); kicker = null; }
   ball.visible = false; losLine.visible = fdLine.visible = false; clearRoutes(); camMode = 'orbit';
@@ -3958,6 +4291,7 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitMenu);
 $('#mNew').addEventListener('click', teamPicker);
 $('#mCont').addEventListener('click', () => hub());
 $('#mQuick').addEventListener('click', quickGame);
+$('#mDef').addEventListener('click', defenseGame);
 $('#mHow').addEventListener('click', () => howTo());
 function openPanel(html) { show('#menu', false); panel.innerHTML = `<div class="pwrap">${html}</div>`; show('#panel', true); panel.scrollTop = 0; const b = panel.querySelector('.back'); if (b) b.addEventListener('click', showMenu); fitPanel(); }
 // ---------- no scrolling: every screen fits the window ----------
@@ -4027,6 +4361,10 @@ function howTo(sec = 'basics') {
       <div><h3>Overtime</h3><p>Both teams get the ball once, then the next score wins.</p></div>
       <div><h3>Injuries</h3><p>A hard hit can knock a player out. The best healthy reserve at his position comes in, or a 1½-star fill-in. In a career he misses games too.</p></div>
       <div><h3>Career</h3><p>Wins earn booster points for upgrades. Sign free agents under the salary cap, draft rookies, trade players and picks. Make the playoffs, then win four games to lift the Iron Bull.</p></div>`],
+    defense: ['Defense', `<div><h3>Playing defense</h3><p>Set <b>Their drives</b> to <b>Play it</b> on the start screen and you play the other team's drives too, or pick <b>Defense game</b> to play only defense: stop as many of their six drives as you can.</p></div>
+      <div><h3>Before the snap</h3><dl><dt>1 to 4</dt><dd>Your call: man coverage, zone, blitz or run stop. Their offense snaps a couple of seconds after you pick one.</dd><dt>E</dt><dd>Switch players: linebackers, safeties, corners, then the line.</dd><dt>W A S D</dt><dd>Move your man. Stay behind the line: on Hard, crossing it before the snap is offside, 5 yards.</dd></dl></div>
+      <div><h3>After the snap</h3><dl><dt>W A S D</dt><dd>Move. The camera looks up the field at their offense, so W runs at them. Let go and the computer plays him.</dd><dt>E</dt><dd>Switch to the defender nearest the ball.</dd><dt>Space</dt><dd>A diving tackle at the ball carrier or the quarterback, or jump for a pass coming down near you.</dd><dt>Shift</dt><dd>Sprint.</dd></dl></div>
+      <div><h3>Stopping them</h3><p>Run into the ball carrier to tackle him: you tackle better than the computer. Sack the quarterback before he throws, break up or intercept passes, and force fumbles. Four downs without 10 yards and it's your ball.</p></div>`],
     touch: ['Phones and tablets', `<div><h3>Throwing</h3><p>Tap the field to snap. Press a receiver and let go to throw. Tap the running back in the blue circle to hand off.</p></div>
       <div><h3>Running</h3><p>The joystick at the bottom left moves your player. Move the quarterback past the line to run with him. The buttons: <b>Move</b> (a juke or a spin), <b>Sprint</b>, <b>Dive</b>. On a punt in the air, Dive becomes <b>Fair catch</b>.</p></div>
       <div><h3>Before the snap</h3><p>Audible and Timeout buttons on the right. Tap the timeouts under the score during a play to stop the clock when it ends.</p></div>`],
@@ -4040,6 +4378,15 @@ function quickGame() {
   startGame({ home, away, roster: newRoster(3.2), oppR: { off: 3, def: 3 }, label: 'Quick game', onEnd: r => {
     ui.modal(r.res === 'W' ? 'You win!' : r.res === 'L' ? 'You lose' : 'Tie game', `${home.name} ${r.us} · ${away.name} ${r.them}. ${statLine(r.stats)}`, [
       { label: 'Play again', sub: 'New matchup', fn: quickGame }, ...(feedbackOn() ? [{ label: 'Send feedback', sub: 'what to fix or add', fn: () => feedbackPanel('after a quick game') }] : []), { label: 'Main menu', sub: '', fn: showMenu }], 0);
+  } });
+}
+// the defense game: you only play defense. They get six drives from their 25; stop as many as you can
+function defenseGame() {
+  const home = pick(TEAMS), away = pick(TEAMS.filter(t => t !== home));
+  startGame({ home, away, roster: newRoster(3.2), oppR: { off: 3, def: 3 }, label: 'Defense game', defOnly: true, onEnd: r => {
+    const dd = r.dd || { stops: 0, of: 6 };
+    ui.modal(dd.stops >= 4 ? 'Lockdown defense!' : dd.stops >= 2 ? 'Defense game over' : 'They moved the ball', `You stopped ${dd.stops} of ${dd.of} drives and gave up ${r.them} point${r.them === 1 ? '' : 's'}.`, [
+      { label: 'Play again', sub: 'New matchup', fn: defenseGame }, ...(feedbackOn() ? [{ label: 'Send feedback', sub: 'what to fix or add', fn: () => feedbackPanel('after a defense game') }] : []), { label: 'Main menu', sub: '', fn: showMenu }], 0);
   } });
 }
 const statLine = s => `Passing ${s.comp}/${s.att}, ${s.passYds} yds · rushing ${s.rushYds} yds · ${s.td} TD · ${s.int} INT · sacked ${s.sacks}`;
@@ -4764,7 +5111,7 @@ function playCareerGame() {
   const me = myTeam(), ot = teamById(opp), L = gameLineup(), pl = career.playoff;
   const label = career.phase === 'playoffs' ? ROUND_NAMES[pl.round] : `Week ${career.week + 1}`;
   const go = () => startGame({ home: me, away: ot, roster: L.r, bench: L.bench, oppR: career.ratings[opp], morale: career.morale, playoff: career.phase === 'playoffs',
-    cond: career.cond || 0, playbook: career.playbook || 0, film: career.film || 0, weight: career.weight || 0, label, onEnd: r => afterCareerGame(r, opp) });
+    cond: career.cond || 0, playbook: career.playbook || 0, film: career.film || 0, weight: career.weight || 0, defense: career.defense, label, onEnd: r => afterCareerGame(r, opp) });
   if (L.notes.length) ui.modal('Injury report', L.notes.join('. ') + '.', [{ label: 'Kick off', sub: label, fn: go }], 0); else go();
 }
 function afterCareerGame(r, opp) {
@@ -5144,7 +5491,7 @@ const TUT_STEPS = [
   { id: 'kick', title: 'Kick a field goal', wait: 'kick', side: 'left', setup: () => tutSpot(78, 1, () => startKick(false)),
     body: () => `${K('Press <kbd>Space</kbd> or click', 'Tap')} once to stop the <b>power</b> bar near the top, then again to stop the <b>aim</b> arrow in the middle. Watch the wind tag.` },
   { id: 'defense', title: 'When they have the ball', next: true,
-    body: () => `In a real game, the other team's drive plays out on the field with real downs listed on the ticker at the bottom. Your <b>defense rating</b> decides how it goes. ${K('Hold <kbd>Space</kbd> or click', 'Tap')} to fast-forward.<br><br>If they punt or kick off, <b>you return it</b>: get under the ball, catch it, then run it back. On a kickoff caught in the end zone, stay put for a touchback at the 35.` },
+    body: () => `When the other team has the ball you can <b>watch</b> their drive (your defense rating decides it; ${K('hold <kbd>Space</kbd> or click', 'tap')} to fast-forward) or <b>play it</b>: set <b>Their drives</b> to <b>Play it</b> on the start screen, or try the <b>Defense game</b>.<br><br>On defense you pick a call before the snap (${K('<kbd>1</kbd>-<kbd>4</kbd>', 'in the play list')}), you control the defender in the green ring, ${K('<kbd>E</kbd>', 'Switch')} jumps to the man nearest the ball, and ${K('<kbd>Space</kbd>', 'Dive')} makes a diving tackle or goes up for a pass.<br><br>If they punt or kick off, <b>you return it</b>: get under the ball, catch it, then run it back.` },
   { id: 'fair', title: 'Punt returns and fair catches', wait: 'fair', setup: () => tutPuntDrill(),
     body: () => `The other team punts to you. ${K('Press <kbd>Space</kbd>', 'Tap <b>Fair catch</b>')} while the ball is in the air: your returner waves an arm. Catch it and the play is over: nobody may hit you, and your drive starts right where you caught it.<br><br>Call it when their coverage is about to arrive. To run it back instead, just catch it and go. Kickoffs never allow a fair catch.` },
   { id: 'tools', title: 'Before the snap', next: true,
