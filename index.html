@@ -29,7 +29,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 </style>
 </head>
 <body>
-<div id="ver" aria-label="Version">v1.38</div>
+<div id="ver" aria-label="Version">v1.39</div>
 <style>
 #stage{position:fixed;inset:0}#stage canvas{display:block;width:100%;height:100%}
 #hud{position:fixed;top:10px;left:50%;transform:translateX(-50%);width:max-content;max-width:98vw;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;z-index:5}
@@ -47,8 +47,12 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 #banner.on{opacity:1;transform:scale(1)}
 #tut{position:fixed;right:12px;top:62px;width:min(330px,92vw);max-height:calc(100vh - 200px);overflow:auto;z-index:8;background:rgba(10,14,26,.93);border:1px solid var(--yel);border-radius:12px;padding:10px 14px 12px;box-shadow:0 10px 30px rgba(0,0,0,.45);font-size:13.5px;line-height:1.45;color:var(--ink)}
 #tut.left{right:auto;left:12px;top:auto;bottom:72px}
-.hub{max-width:1120px;grid-template-columns:minmax(280px,.85fr) minmax(0,1.4fr);align-items:start}
-.hub .box{padding:16px 18px}.hub h2{margin:0;font-size:24px;line-height:1.15}
+.hub{max-width:1500px;grid-template-columns:minmax(260px,.62fr) minmax(0,1.6fr);align-items:start}
+.hub .box{padding:12px 14px}.hub h2{margin:0;font-size:22px;line-height:1.15}
+.hub .main .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:6px}.hub .row{padding:7px 10px}.hub .sect{margin:10px 0 6px}.hub .muted,.hub p{margin:4px 0 8px}
+.hub .side .stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0 4px}.hub .side .stat{padding:6px 8px}.hub .side .stat b{font-size:18px}.hub .side .stat span{font-size:11px}.hub .bigplay{font-size:20px;padding:8px}
+.hub .crest{width:52px;height:52px;font-size:18px}
+.standwrap{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:4px 14px}.standwrap table{font-size:15px}.standwrap th,.standwrap td{padding:3px 5px}
 .muted{color:var(--quiet);font-size:14px;margin:4px 0 8px}
 .sect{color:var(--quiet);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin:16px 0 8px}
 .hub .stats{margin:14px 0 4px;grid-template-columns:repeat(2,minmax(0,1fr))}.hub .stat b{font-size:22px}.hub .stat span{font-size:12px}
@@ -77,9 +81,9 @@ table.standings tr.mine td{color:var(--yel);font-weight:700}table.standings tr.c
 @media(pointer:coarse){#meters .dk{display:none}}
 @media(max-width:760px){.hub .tabs button{padding:4px 10px;font-size:14px}.row.fa .swap{justify-content:flex-start}.hub{grid-template-columns:1fr}.row{flex-wrap:wrap}.row .right{width:100%;justify-content:space-between}}
 #hClock.stopped{color:#ffb84d}
-body.tutMode #board,body.tutMode #hTO,body.tutMode #presnap{display:none!important}
+body.tutMode #hint,body.tutMode #board,body.tutMode #hTO,body.tutMode #presnap{display:none!important}
 #tut .tutTop{display:flex;justify-content:space-between;align-items:center;color:var(--quiet);font-size:12px;letter-spacing:.04em;text-transform:uppercase}
-#tut .tutX{background:none;border:1px solid var(--line);color:var(--quiet);font-size:12px;padding:2px 8px;border-radius:6px}
+#tut .tutReq{color:var(--yel);font-size:11px;text-transform:none;letter-spacing:0}#tut .tutX{background:none;border:1px solid var(--line);color:var(--quiet);font-size:12px;padding:2px 8px;border-radius:6px}
 #tut h3{margin:6px 0 6px;font-size:18px;color:var(--yel)}
 #tut kbd{font:700 12px/1 ui-monospace,monospace;background:#2a3350;color:#fff;border-radius:4px;padding:2px 5px}
 #tut .tutNote{margin:8px 0 0;color:var(--yel);font-weight:700}
@@ -101,7 +105,7 @@ body.tutMode #board,body.tutMode #hTO,body.tutMode #presnap{display:none!importa
 @keyframes tdText{0%{transform:scale(2.6);opacity:0}16%{transform:scale(.96);opacity:1}24%{transform:scale(1.05)}32%{transform:scale(1)}84%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.08)}}
 #banner b{display:inline-block;font:400 clamp(40px,8vw,92px)/1 "Graduate",serif;color:var(--yel);text-shadow:0 4px 0 #6b4c00,0 10px 30px rgba(0,0,0,.6);padding:0 20px}
 #banner small{display:block;font-size:clamp(18px,2.6vw,26px);color:#fff;text-shadow:0 2px 10px #000;margin-top:8px}
-#hint{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);padding:5px 12px;border-radius:10px;font-size:13px;color:var(--quiet);z-index:5;pointer-events:none;max-width:94vw;text-align:center}
+#hint{position:fixed;left:50%;top:98px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);padding:5px 12px;border-radius:10px;font-size:13px;color:var(--quiet);z-index:5;pointer-events:none;max-width:min(680px,62vw);text-align:center}
 #hint kbd{font:700 13px/1 ui-monospace,monospace;background:#2a3350;color:#fff;border-radius:4px;padding:2px 5px}
 #presnap{position:fixed;right:14px;bottom:52px;display:flex;flex-direction:column;gap:8px;z-index:7;width:max-content}
 #presnap button{background:var(--panel2);border:1px solid var(--line);padding:8px 14px;font-size:18px;font-weight:700}#presnap small{font-weight:500;opacity:.8}
@@ -149,7 +153,7 @@ body.tutMode #board,body.tutMode #hTO,body.tutMode #presnap{display:none!importa
 #playlist .pl b{font-weight:700;white-space:nowrap}
 #playlist .pl.tgt b{color:var(--yel)}
 #playlist .note{color:var(--quiet);font-size:13px}
-@media(max-width:760px){#miniWrap{top:84px;left:8px;padding:6px;width:min(200px,52vw)}#playlist{font-size:12px}#miniWrap h4{font-size:12px}}
+@media(max-width:760px){#hint{top:122px;right:8px;left:auto;transform:none;max-width:44vw;font-size:12px;padding:4px 8px;text-align:left}#miniWrap{top:84px;left:8px;padding:6px;width:min(200px,52vw)}#playlist{font-size:12px}#miniWrap h4{font-size:12px}}
 </style>
 <div id="miniWrap" class="hidden"><h4><span id="mmHead">Field</span><b id="mmPos"></b></h4><canvas id="mini"></canvas><div id="playlist"></div></div>
 
@@ -176,8 +180,7 @@ body.tutMode #board,body.tutMode #hTO,body.tutMode #presnap{display:none!importa
 <div id="touch" class="hidden">
   <div id="joy"><b></b></div>
   <div id="acts">
-    <button data-a="jukeL">Juke ◀</button><button data-a="spin">Spin</button><button data-a="jukeR">Juke ▶</button>
-    <button data-a="back">Back</button><button data-a="sprint">Sprint</button><button data-a="dive" class="hot">Dive</button>
+    <button data-a="move">Move</button><button data-a="sprint">Sprint</button><button data-a="dive" class="hot">Dive</button>
   </div>
 </div>
 <div id="modal" class="hidden"><div class="card" id="mCard"></div></div>
@@ -199,9 +202,11 @@ body.tutMode #board,body.tutMode #hTO,body.tutMode #presnap{display:none!importa
 .mbtns{display:grid;grid-template-columns:1fr 1fr;gap:clamp(6px,1.2vh,10px);max-width:540px;width:100%}
 .mbtns button{background:#1d2747;border:1px solid var(--line);font-size:clamp(16px,2.6vh,21px);font-weight:700;line-height:1.15;padding:clamp(5px,1vh,9px) 14px;min-height:clamp(38px,6.6vh,56px);text-align:left;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:1px}
 .mbtns button small{font-size:clamp(12.5px,1.9vh,15px);font-weight:500;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.mbtns #mNew,.mbtns #mCont,.mbtns #mFeed{grid-column:1/-1;flex-direction:row;justify-content:space-between;align-items:center;gap:12px}
-.mbtns #mNew small,.mbtns #mCont small,.mbtns #mFeed small{flex:0 1 auto}
-.mbtns #mFeed{background:transparent;min-height:clamp(34px,5.4vh,46px);font-size:clamp(15px,2.3vh,19px)}
+.mbtns #mNew,.mbtns #mCont{grid-column:1/-1;flex-direction:row;justify-content:space-between;align-items:center;gap:12px}
+.mbtns #mNew small,.mbtns #mCont small{flex:0 1 auto}
+.mbtns .span2{grid-column:1/-1}
+#mFeed{position:relative;z-index:1;min-height:0;background:rgba(8,12,28,.82);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:5px 16px;font-size:clamp(14px,2.2vh,17px);font-weight:700;color:#fff;display:inline-flex;gap:10px;align-items:center;cursor:pointer}
+#mFeed small{font-weight:500;opacity:.75;font-size:.85em}#mFeed:hover{border-color:var(--yel)}
 .mbtns button.pri{background:var(--yel);color:#111}
 #mAcct{position:absolute;top:16px;right:16px;z-index:2;background:#1d2747;border:1px solid var(--line);font-size:16px;font-weight:700;padding:8px 14px;border-radius:10px}
 #mAcct.in{background:rgba(255,210,63,.15);border-color:var(--yel)}
@@ -227,10 +232,18 @@ body.tutMode #board,body.tutMode #hTO,body.tutMode #presnap{display:none!importa
 .seg button[aria-pressed=true]{background:var(--yel);color:#111}
 .art{flex:1 1 0;min-height:0;max-height:48vh;display:flex;justify-content:center}.art.none{display:none}
 .art svg{height:100%;width:auto;max-width:100%;aspect-ratio:1/1}
-.turf{flex:0 0 auto;height:clamp(8px,4.4vh,44px);margin:clamp(8px,2vh,20px) calc(-1*var(--mp)) 0;background:repeating-linear-gradient(90deg,#2f8a3a 0 70px,#348f3d 70px 140px);border-top:4px solid #fff;position:relative}
+.turf{flex:0 0 auto;height:clamp(36px,6vh,52px);display:flex;align-items:center;justify-content:center;margin:clamp(6px,1.6vh,16px) calc(-1*var(--mp)) 0;background:repeating-linear-gradient(90deg,#2f8a3a 0 70px,#348f3d 70px 140px);border-top:4px solid #fff;position:relative}
 .turf::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 69px,rgba(255,255,255,.75) 69px 71px)}
-#panel{position:fixed;inset:0;z-index:25;overflow:auto;padding:clamp(12px,3vw,32px);background:linear-gradient(180deg,rgba(6,9,18,.55),rgba(6,9,18,.82))}
-.hub{max-width:1100px;margin:0 auto;display:grid;gap:16px;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+#panel{position:fixed;inset:0;z-index:25;overflow:hidden;padding:clamp(8px,2vmin,22px);background:linear-gradient(180deg,rgba(6,9,18,.55),rgba(6,9,18,.82))}
+.hub{max-width:1500px;margin:0 auto;display:grid;gap:14px;grid-template-columns:minmax(260px,.62fr) minmax(0,1.6fr)}
+/* no scrolling: lists that don't fit are paged, and the page shrinks a little as a last resort (see fitPanel) */
+#panel.tall{overflow:auto}
+.pgoff{display:none!important}
+.pager{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 0;font-size:14px;color:var(--quiet)}
+.pager button{min-height:30px;min-width:40px;padding:0 10px;background:#2a3456;border-radius:8px;font-size:18px;line-height:1}
+.pager span{min-width:52px;text-align:center;font-variant-numeric:tabular-nums}
+.pwrap{min-height:100%}
+.pwrap>.back{margin-bottom:8px;min-height:36px;padding:4px 14px}
 .box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
 .box h2{margin:0 0 10px;font:400 26px/1.1 "Graduate",serif}
 .box h3{margin:0 0 8px;font-size:18px;color:var(--quiet)}
@@ -244,7 +257,7 @@ table{width:100%;border-collapse:collapse;font-size:17px}th,td{padding:6px 6px;b
 .mini{min-height:34px;padding:2px 10px;background:#2a3456;border-radius:8px;font-size:15px;white-space:nowrap}
 .mini:disabled{opacity:.4;cursor:default}
 .tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}.tabs button{background:#1a2240;padding:4px 14px;min-height:38px}.tabs button[aria-pressed=true]{background:var(--yel);color:#111}
-.back{background:#1d2747;border:1px solid var(--line);padding:6px 16px;margin-bottom:12px}
+.back{background:#1d2747;border:1px solid var(--line);padding:6px 16px;margin-bottom:10px}
 .trow{cursor:pointer;gap:10px;justify-content:flex-start}.trow .who{flex:1;text-align:left}.trow .stars{margin-left:auto}.trow input{width:18px;height:18px;flex:none;accent-color:var(--yel)}
 .trhead{margin:6px 0 8px;font-size:15px}.trhead select{margin-left:6px;background:#141b33;color:#fff;border:1px solid var(--line);border-radius:8px;padding:5px 8px;font:inherit;max-width:100%}
 .trsum{background:#2a1820;border:1px solid #6b2b3a;border-radius:10px;padding:8px 12px;margin:0 0 8px;font-size:14px}.trsum.ok{background:#16301f;border-color:#2f7a45}
@@ -255,18 +268,27 @@ table{width:100%;border-collapse:collapse;font-size:17px}th,td{padding:6px 6px;b
 .phead{display:flex;gap:12px;align-items:center;margin:0 34px 12px 0}.phead h3{margin:0;font-size:20px}.phead .stars{margin-left:auto;white-space:nowrap}
 .pstat{display:grid;grid-template-columns:118px 1fr auto;gap:10px;align-items:center;margin:7px 0;font-size:14px}.pstat span{color:var(--quiet)}.pstat b{font-size:13px;text-align:right;max-width:190px}
 .pbar{height:8px;background:#1d2647;border-radius:5px;overflow:hidden}.pbar i{display:block;height:100%;background:linear-gradient(90deg,#2f7bff,#5dff7a)}
-.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.grid4 .tpick{flex-direction:row;align-items:center;gap:10px;padding:8px 10px}.grid4 .tpick .crest{font-size:13px;border-width:2px;border-radius:9px;flex:none}.grid4 .tpick b{font-size:15px;line-height:1.2}
-@media(max-width:760px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.grid4 .tpick{flex-direction:row;align-items:center;gap:8px;padding:5px 7px}
+.confs{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:4px 18px}.confs h3{margin:6px 0 2px}.confs .sect{margin:6px 0 4px}.confs .grid4 .tpick b{font-size:14px}.confs .crest{width:32px!important;height:32px!important}.grid4 .tpick .crest{font-size:13px;border-width:2px;border-radius:9px;flex:none}.grid4 .tpick b{font-size:15px;line-height:1.2}
+@media(max-width:760px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}.confs{grid-template-columns:1fr}.confs .grid4{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.confs .grid4 .tpick{flex-direction:column;align-items:center;padding:3px;gap:2px;min-height:0}.confs .grid4 .tpick b{font-size:10.5px;text-align:center;font-weight:600}.confs .crest{width:28px!important;height:28px!important;font-size:10px!important}.confs h3{font-size:15px}.confs .sect{margin:4px 0 2px}}
 .inj{display:inline-block;background:#5a1d1d;color:#ffb3b3;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:700;margin-left:8px;vertical-align:2px}
 .capline{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--quiet);background:#141b33;border-radius:10px;padding:8px 12px;margin:0 0 10px}.capline b{color:#fff}.capline .neg b{color:#ff8a8a}
 .hub .tabs.many button{padding:4px 6px;font-size:13.5px}.tabs.seg{margin:0 0 10px}.tabs.seg button{min-height:32px;font-size:14px;padding:3px 12px}
 .seed{display:inline-block;min-width:18px;margin-right:6px;color:var(--yel);font-weight:700}
 .row.minerow{border:1px solid var(--yel)}
 .mini.ghost{background:transparent;border:1px solid var(--line)}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:8px}
+.pk{display:flex;flex-direction:column;gap:3px;background:#141b33;border:1px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer;text-align:left}
+.pk:hover{border-color:var(--yel)}
+.pk .top{display:flex;align-items:center;gap:6px;min-width:0}.results.two{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:4px 12px}.pk .pos{min-width:30px;height:22px;font-size:12px}.pk .age{margin-left:auto}
+.pk b{font-size:15px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pk .s{font-size:12px;color:var(--quiet);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk .bot{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:2px}.pk .mini{min-height:28px;font-size:14px}
+.draftinfo{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:0 0 8px}.draftinfo .swap{margin:0}
 .grid8{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
 .tpick{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:14px;background:#141b33;border:2px solid var(--line);text-align:left}
 .tpick:hover{border-color:var(--yel)}
 .howto{max-width:760px;margin:0 auto}
+.howto.wide{max-width:1100px}.htabs{margin:0 0 10px}.hsec{columns:2 340px;column-gap:28px}.hsec>*{break-inside:avoid}.hsec h3{margin:0 0 6px}.hsec dl{margin:0 0 12px}.hsec p{margin:0 0 10px}
 .road{margin:10px 0 4px}.road ol{list-style:none;display:flex;gap:4px;margin:0;padding:0}.road li{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--quiet);text-align:center;position:relative}
 .road li i{font-style:normal;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;background:#141b33;border:2px solid var(--line);color:var(--quiet)}
 .road li.done i{background:var(--yel);border-color:var(--yel);color:#111}.road li.now i{border-color:var(--yel);color:#fff;box-shadow:0 0 0 4px rgba(255,210,63,.18)}.road li.now span{color:#fff;font-weight:700}
@@ -279,8 +301,8 @@ table{width:100%;border-collapse:collapse;font-size:17px}th,td{padding:6px 6px;b
 .howto dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 16px;margin:0}.howto dt{color:var(--yel)}.howto dd{margin:0;color:#dfe3ee;font-weight:500}
 @media(max-width:760px){#bView{top:84px;right:8px;font-size:13px;padding:4px 8px}#hud{top:6px;gap:4px}.tm{font-size:15px;padding:3px 8px;gap:6px}.tm .pts{font-size:22px;min-width:22px}.tm.hasball .ab::after{font-size:11px}.mid{padding:2px 8px}#hClock{font-size:20px}#hQtr{font-size:11px;white-space:nowrap}#downBar{font-size:14px;gap:8px;padding:2px 10px}#kickui{right:12px}#kickui .bar{height:180px}#kickui .tag{max-width:150px;font-size:14px}#presnap button{font-size:15px;padding:6px 10px}#presnap small{display:none}.hub{grid-template-columns:1fr}#board .tm{font-size:17px;padding:4px 8px}.tm .pts{font-size:24px}#presnap{bottom:64px;right:8px}#meters{display:none}}
 @media(max-height:720px){.lede{display:none}}
-@media(max-height:480px){#menu .wrap{--mp:10px}.title{font-size:clamp(22px,8vh,34px);margin-bottom:8px}.mbtns{gap:5px}.mbtns button{min-height:34px;padding:3px 12px;font-size:16px}.mbtns button small{display:none}.mbtns #mNew small,.mbtns #mCont small{display:block}.mbtns #mFeed{min-height:30px}.art,.turf{display:none}.heroR{gap:6px}.setcard{padding:5px 12px;gap:3px;font-size:14px}.setcard .seg button{min-height:28px;font-size:14px}#tips{padding:6px 12px}#tipText{font-size:14px;margin:2px 0 5px}}
-@media(max-width:760px) and (orientation:portrait){.hero{grid-template-columns:1fr;grid-template-rows:auto auto;align-content:center;gap:clamp(10px,2vh,18px)}.heroR{height:auto}.art{display:none}.title{font-size:clamp(28px,min(11vw,6.2vh),64px)}.title .t1{display:block}.mbtns{max-width:none}.turf{height:10px}#mAcct{top:10px;right:10px;font-size:14px;padding:6px 10px;max-width:40vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+@media(max-height:480px){#menu .wrap{--mp:10px}.title{font-size:clamp(22px,8vh,34px);margin-bottom:8px}.mbtns{gap:5px}.mbtns button{min-height:34px;padding:3px 12px;font-size:16px}.mbtns button small{display:none}.mbtns #mNew small,.mbtns #mCont small{display:block}.art{display:none}.turf{height:34px}#mFeed{padding:3px 12px}.heroR{gap:6px}.setcard{padding:5px 12px;gap:3px;font-size:14px}.setcard .seg button{min-height:28px;font-size:14px}#tips{padding:6px 12px}#tipText{font-size:14px;margin:2px 0 5px}}
+@media(max-width:760px) and (orientation:portrait){.hero{grid-template-columns:1fr;grid-template-rows:auto auto;align-content:center;gap:clamp(10px,2vh,18px)}.heroR{height:auto}.art{display:none}.title{font-size:clamp(28px,min(11vw,6.2vh),64px)}.title .t1{display:block}.mbtns{max-width:none}.turf{height:40px}#mAcct{top:10px;right:10px;font-size:14px;padding:6px 10px;max-width:40vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
 </style>
 <div id="menu">
   <button id="mAcct" type="button" class="hidden"><span id="mAcctTxt">Log in / Sign up</span></button>
@@ -293,10 +315,8 @@ table{width:100%;border-collapse:collapse;font-size:17px}th,td{padding:6px 6px;b
           <button class="pri" id="mNew">New career <small>pick a team</small></button>
           <button id="mCont" class="hidden">Continue career <small id="mContSub"></small></button>
           <button id="mQuick">Quick game <small>one game, no saves</small></button>
-          <button id="mTour">Iron Bull tournament <small id="mTourSub">a knockout bracket</small></button>
           <button id="mTut">Tutorial <small>learn by playing</small></button>
-          <button id="mHow">How to play <small>controls and plays</small></button>
-          <button id="mFeed" class="hidden">Send feedback <small>tell me what to fix or add</small></button>
+          <button id="mHow" class="span2">How to play <small>controls and rules</small></button>
         </div>
       </div>
       <div class="heroR">
@@ -322,7 +342,7 @@ table{width:100%;border-collapse:collapse;font-size:17px}th,td{padding:6px 6px;b
         </div>
       </div>
     </div>
-    <div class="turf"></div>
+    <div class="turf"><button id="mFeed" class="hidden" type="button">Send feedback <small>tell me what to fix or add</small></button></div>
   </div>
 </div>
 <div id="panel" class="hidden"></div>
@@ -1341,15 +1361,17 @@ function snap(type) {
     userMoved: false, pending: null, catchSpot: null, target: null, tackle: null };
   QB.hasBall = false; play.ballOwner = O.C;
   clearRoutes(); if (type === 'run') off.forEach(p => { p.route = undefined; });
-  off.forEach(p => { p.setMode('run'); p.shiftTo = null; });
+  off.forEach(p => { p.setMode('run'); p.shiftTo = null; p.leadOn = null; });
   def.forEach(p => { p.setMode('run'); p.react = rnd(0.15, 0.45) / DIFF(); if (p.shiftTo) { p.shiftTo = null; p.lag = new V3(p.pos.x, 0, p.pos.z); } });
   const pairs = { LT: 'DE1', LG: 'DT1', RG: 'DT2', RT: 'DE2', C: type === 'run' ? 'LBM' : null };
   for (const k in pairs) O[k].assign = pairs[k] && !D[pairs[k]].benched ? D[pairs[k]] : null;
   if (type === 'run') { // the hole: every lineman drives his man downfield and away from it
     play.gapZ = G.ballZ + G.runCall.dz * (O.RB.pos.z >= G.ballZ ? 1 : -1);
     for (const k in pairs) { const d = O[k].assign; if (d) { const side = Math.sign(d.pos.z - play.gapZ) || (k === 'LT' || k === 'LG' ? -1 : 1); const n = Math.hypot(1, 0.3); O[k].push = { x: 1 / n, z: 0.3 * side / n }; } }
+    // the tight end climbs to the linebacker on the side of the hole, so the back isn't met in it
+    const lb = play.gapZ >= G.ballZ ? D.LBS : D.LBW; if (O.TE && lb && !lb.benched && !O.TE.benched) { O.TE.assign = lb; const sd = Math.sign(lb.pos.z - play.gapZ) || 1, n = Math.hypot(1, 0.4); O.TE.push = { x: 1 / n, z: 0.4 * sd / n }; }
   }
-  for (const d of def) { d.engaged = null; d.shed = 0; }
+  for (const d of def) { d.engaged = null; d.shed = 0; d.blocks = 0; }
   if (special) { // under center: spike it into the turf, or take a knee
     play.special = special; clearRoutes(); off.forEach(p => { p.route = undefined; });
     QB.place(play.losX - 1.0, G.ballZ, 0); QB.setMode('qbset');
@@ -1447,12 +1469,11 @@ function updateLive(dt) {
     G.sprintP = rb;
     if (play.t > 0.5 && QB.hasBall) { QB.hasBall = false; setCarrier(rb); play.phase = 'run'; }
   } else if (play.phase === 'dropback') {
-    const qv = inputWASD(); // arrows belong to the receiver now
+    const qv = inputVec(); // W A S D or the arrows: run him past the line and he takes off
     G.sprintP = QB; // the meter shows whoever you control, from the snap on
     if (qv.any) play.userMoved = true;
     if (!play.userMoved && play.t < 0.6) move(QB, -5.5, 0, 30, dt);
     else { const back = qv.fx < 0 ? 0.85 : 1, b = sprintBoost(dt, QB); move(QB, qv.fx * QB.spd * back * b, qv.fz * QB.spd * 0.9 * b, 24, dt); }
-    if (play.snapT >= 0.15) steerArrowReceiver(dt);
     if (QB.pos.x > play.losX + 0.4 && QB.hasBall && !play.pending) { setCarrier(QB); play.phase = 'run'; flash('Scramble!'); }
     if (play.pending) { play.pending.t -= dt; if (play.pending.t <= 0) { releaseBall(play.pending); play.pending = null; } }
     // R before the snap: dump it to the running back as soon as he is clear of the line
@@ -1575,6 +1596,16 @@ function doJuke(dir) {
   for (const d of def) { if (d.down || d.engaged || d.stun > 0) continue; const dd = hdist(d.pos, c.pos); if (dd < td && d.pos.x > c.pos.x - 0.5) { td = dd; t = d; } }
   if (t && chance(clamp(0.5 + 0.08 * (c.stars - t.stars) - 0.1 * (settings.diff - 1), 0.15, 0.8))) { t.stun = 0.55; t.breakdown = false; t.setMode('stumble', { dir }); }
 }
+// E (or the Move button): the runner picks the right move for you. A tackler square in front of him: a spin. One coming
+// from a side: a juke away from him. Nobody close: a juke toward open grass
+function doMove() {
+  if (mode !== 'live' || !play || play.phase !== 'run' || !play.carrier) return;
+  const c = play.carrier; let t = null, td = 4;
+  for (const d of def) { if (d.down || d.engaged || d.benched) continue; const dd = hdist(d.pos, c.pos); if (dd < td && d.pos.x > c.pos.x - 1) { td = dd; t = d; } }
+  if (t && Math.abs(t.pos.z - c.pos.z) < 0.7 && td < 2.6) return doSpin();
+  const away = t ? -Math.sign(t.pos.z - c.pos.z) : -Math.sign(c.pos.z) || 1;
+  doJuke(away || 1);
+}
 function doSpin() {
   if (mode !== 'live' || !play || play.phase !== 'run' || !play.carrier) return;
   const c = play.carrier; if (c.jukeCd > 0 || c.diving) return;
@@ -1608,11 +1639,20 @@ function offenseAI(dt) {
       if (p.diving || p.userCtl) continue;
       if (p.goTo) { steer(p, p.goTo.x, p.goTo.z, p.spd * 1.04, runAccel(p) + 6, dt); continue; }
     }
-    if (phase === 'run' && c) { // block for the ball carrier
-      let best = null, bd = 9;
-      for (const d of def) { if (d.engaged || d.down) continue; const dd = hdist(d.pos, p.pos), dc = hdist(d.pos, c.pos); if (dc < 10 && dd < bd) { bd = dd; best = d; } }
-      if (best) { steer(p, best.pos.x, best.pos.z, p.spd * 0.9, 18, dt); if (bd < 1.0 && best.free <= 0) engage(p, best, rnd(0.8, 1.8)); }
-      else steer(p, c.pos.x + 6, p.pos.z, p.spd * 0.6, 10, dt);
+    if (phase === 'run' && c) { // block for the ball carrier: take the man most in his way that nobody else has, and get between them
+      let best = p.leadOn && !p.leadOn.down && !p.leadOn.engaged && hdist(p.leadOn.pos, c.pos) < 12 ? p.leadOn : null, bs = 1e9;
+      if (!best) for (const d of def) {
+        if (d.engaged || d.down || d.benched || off.some(o => o !== p && o.leadOn === d)) continue;
+        const dd = hdist(d.pos, p.pos), dc = hdist(d.pos, c.pos); if (dc > 12 || dd > 11) continue;
+        const ahead = d.pos.x > c.pos.x - 1 ? 0 : 4; // the men in front of the runner matter most
+        const sc = dd + dc * 0.8 + ahead; if (sc < bs) { bs = sc; best = d; }
+      }
+      p.leadOn = best;
+      if (best) {
+        const ux = c.pos.x - best.pos.x, uz = c.pos.z - best.pos.z, ul = Math.hypot(ux, uz) || 1;
+        steer(p, best.pos.x + ux / ul * 0.9, best.pos.z + uz / ul * 0.9, p.spd * 0.95, 20, dt); p.setMode('run');
+        if (hdist(p.pos, best.pos) < 1.1 && best.free <= 0) engage(p, best, rnd(1.2, 2.2));
+      } else steer(p, c.pos.x + 6, p.pos.z, p.spd * 0.6, 10, dt);
       continue;
     }
     if (p.route && play.snapT >= 0.15) {
@@ -1661,9 +1701,11 @@ function lineman(p, dt) {
   const dx = ref.x - t.pos.x, dz = ref.z - t.pos.z, dl = Math.hypot(dx, dz) || 1;
   if (play.kind === 'run') { steer(p, t.pos.x - 0.8, t.pos.z, 5.4, 26, dt); p.setMode('drive'); } // fire off the ball into the man in front
   else { steer(p, t.pos.x + dx / dl * 0.95, t.pos.z + dz / dl * 0.95, 5.2, 26, dt); p.setMode('passset'); } // kick-slide to stay between the rusher and the quarterback
-  if (hdist(p.pos, t.pos) < 1.1 && t.free <= 0) {
+  const pocketDone = !run && play.t > [5.0, 4.2, 3.6][settings.diff]; // a pocket doesn't stand forever: after this nobody new gets picked up
+  if (hdist(p.pos, t.pos) < 1.1 && t.free <= 0 && !pocketDone) {
     const ol = G.roster.OL.stars, dlS = t.stars, base = (1 + 0.1 * (G.weight || 0)) * rnd(1.6, 3.5) * (0.7 + 0.12 * ol) / ((0.7 + 0.1 * dlS) * DIFF());
-    engage(p, t, run ? base * 1.25 + 0.4 : base * (settings.diff === 2 ? 0.8 : 1)); // hard: the pocket collapses sooner
+    const again = Math.pow(0.5, t.blocks || 0); t.blocks = (t.blocks || 0) + 1; // the second block on the same rusher holds half as long, the third a quarter
+    engage(p, t, (run ? base * 1.25 + 0.4 : base * (settings.diff === 2 ? 0.8 : 1)) * again); // hard: the pocket collapses sooner
   }
 }
 function engage(o, d, time) {
@@ -1673,14 +1715,31 @@ function engage(o, d, time) {
 }
 function holdBlock(p, dt) {
   const d = p.engaged; if (!d || d.engaged !== p) { p.engaged = null; return; }
-  if (play.kind === 'run' && isOL(p.role)) { // drive block: run your feet, push him off the ball and out of the lane
+  if (play.kind === 'run' && (isOL(p.role) || p.role === 'TE')) { // drive block: run your feet, push him off the ball and out of the lane
     const pd = p.push || { x: 1, z: 0 }, sp = 2.1 * (0.8 + 0.1 * G.roster.OL.stars) / (0.8 + 0.08 * d.stars);
     move(d, pd.x * sp, pd.z * sp, 12, dt);
     p.pos.x = d.pos.x - pd.x * 0.82; p.pos.z = d.pos.z - pd.z * 0.82; p.vel.copy(d.vel);
     p.yaw = Math.atan2(-pd.z, pd.x); d.yaw = Math.atan2(pd.z, -pd.x);
     p.setMode('drive'); d.setMode('pushed'); return;
   }
-  const ref = play.carrier ? play.carrier.pos : play.returner ? play.returner.pos : O.QB.pos;
+  if (play.carrier && play.phase === 'run') { // somebody is running with it (a scrambling quarterback, a back, a receiver after the catch): drive your man away from him
+    const c = play.carrier, ax = d.pos.x - c.pos.x, az = d.pos.z - c.pos.z, al = Math.hypot(ax, az) || 1;
+    const sp = 1.7 * (0.85 + 0.06 * (isOL(p.role) ? G.roster.OL.stars : p.stars)) / (0.8 + 0.08 * d.stars);
+    move(d, ax / al * sp, az / al * sp, 12, dt);
+    p.pos.x = d.pos.x - ax / al * 0.85; p.pos.z = d.pos.z - az / al * 0.85; p.vel.copy(d.vel);
+    p.yaw = Math.atan2(-az / al, ax / al); d.yaw = Math.atan2(az / al, -ax / al);
+    p.setMode('drive'); d.setMode('pushed'); return;
+  }
+  const QB = O.QB;
+  if (play.phase === 'dropback' && QB.hasBall && QB.vel.x > 2.2 && QB.pos.x > play.losX - 4.5 && Math.abs(d.pos.z - QB.pos.z) < 3.6) {
+    // the quarterback is stepping up to run: the blocker turns his man to the side and opens a crease for him
+    const sd = Math.sign(d.pos.z - QB.pos.z) || (p.pos.z >= QB.pos.z ? 1 : -1);
+    move(d, 0.4, sd * 2.8, 14, dt);
+    p.pos.x = d.pos.x - 0.35; p.pos.z = d.pos.z - sd * 0.8; p.vel.copy(d.vel);
+    p.yaw = Math.atan2(-sd, 0.4); d.yaw = Math.atan2(sd, -0.4);
+    p.setMode('drive'); d.setMode('pushed'); return;
+  }
+  const ref = play.carrier ? play.carrier.pos : play.returner ? play.returner.pos : QB.pos;
   const dx = ref.x - d.pos.x, dz = ref.z - d.pos.z, dl = Math.hypot(dx, dz) || 1;
   const push = isOL(p.role) ? 0.45 : 0.75; // a good pass set holds the pocket
   move(d, dx / dl * push, dz / dl * push, 10, dt);
@@ -1732,7 +1791,8 @@ function defenseAI(dt) {
       const burst = aiSprint(d, d.free > 0 && hdist(d.pos, QB.pos) < 9, dt);
       // the ends keep contain: they rush at the quarterback's outside shoulder so he can't escape around the edge
       const side = Math.sign(d.pos.z - QB.pos.z) || 1, contain = d.grp === 'DE' && hdist(d.pos, QB.pos) > 2.2;
-      steer(d, QB.pos.x, QB.pos.z + (contain ? side * [1.4, 2.0, 2.4][settings.diff] : 0), d.spd * (d.free > 0 ? 1 : 0.92) * burst, 16, dt); d.setMode('rush'); continue;
+      const lead = Math.hypot(QB.vel.x, QB.vel.z) > 1.5 ? Math.min(interceptTime(d, QB), 1.2) : 0; // cut him off instead of chasing him
+      steer(d, QB.pos.x + QB.vel.x * lead, QB.pos.z + QB.vel.z * lead + (contain ? side * [1.4, 2.0, 2.4][settings.diff] : 0), d.spd * (d.free > 0 ? 1 : 0.92) * burst, 16, dt); d.setMode('rush'); continue;
     }
     if (settings.diff === 2 && d.role === 'LBM' && phase === 'dropback' && d !== play.qbWatch) { // hard: a spy shadows the quarterback, five yards off, ready to pounce
       steer(d, Math.max(play.losX + 3.5, QB.pos.x + 5), QB.pos.z, d.spd, 18, dt); d.setMode('run'); continue;
@@ -1780,9 +1840,12 @@ const bodyMass = p => isOL(p.role) || p.grp === 'DE' || p.grp === 'DT' ? 1.6 : p
 const BODY = 0.8; // centre-to-centre distance at which two players touch
 function separate() {
   const ps = allPlayers().filter(p => p.root.visible && !p.down && !p.benched && !p.diveFrom), tk = play && play.tackle; // a diver flies over bodies
+  // the ball carrier (or a quarterback stepping up to run) slips past his own teammates: they make way for him
+  const runner = play && mode === 'live' ? play.carrier || (play.phase === 'dropback' && O.QB && O.QB.hasBall ? O.QB : null) : null;
   for (let it = 0; it < 2; it++) for (let i = 0; i < ps.length; i++) for (let k = i + 1; k < ps.length; k++) {
     const a = ps[i], b = ps[k];
     if (tk && ((a === tk.d && b === tk.c) || (a === tk.c && b === tk.d))) continue; // a tackle in progress: they are wrapped together
+    if (runner && (a === runner || b === runner) && a.side === b.side) continue;
     const dx = b.pos.x - a.pos.x, dz = b.pos.z - a.pos.z, d = Math.hypot(dx, dz);
     if (d >= BODY || d < 1e-4) continue;
     const nx = dx / d, nz = dz / d, ma = bodyMass(a), mb = bodyMass(b), wa = mb / (ma + mb), wb = ma / (ma + mb), ov = BODY - d;
@@ -1817,6 +1880,7 @@ function qbKeeper() {
 function throwToRole(role, bullet) { // R: pass to the running back
   const r = O[role]; if (!r || !play || play.phase !== 'dropback') return;
   if (!r.route) { flash('The running back is blocking on this play'); return; }
+  if (r.pos.x > play.losX + 0.3) { flash('R only works while the running back is behind the line'); return; } // past it he's a receiver like any other
   const i = eligible().filter(p => p.route).indexOf(r); if (i >= 0) throwTo(i, bullet);
 }
 function throwTo(n, bullet) { // keyboard: 1-5 throw to the receivers in the play list order
@@ -2026,7 +2090,7 @@ function endPlay(res) {
   const incNext = G.down >= 4 ? 'Turnover on downs' : `${ordinal(G.down + 1)} & ${G.firstLine >= 100 ? 'Goal' : G.firstLine - G.los}`;
   const cap = t => t[0].toUpperCase() + t.slice(1);
   const msgs = { td: ['TOUCHDOWN!', ''], inc: [res.spike ? 'Spiked: clock stopped' : 'Incomplete', G.pat ? '' : incNext], int: ['Intercepted!', 'Turnover'], sack: ['Sacked!', `Down ${at(spotY)} · ${next}`], fumble: ['Fumble!', 'Defense recovers'], safety: ['Safety!', 'Two points for them, and they get the ball: you kick to them from your 20'],
-    oob: ['Out of bounds', `${cap(at(spotY))} · ${next}`], recovered: ['Recovered by the kicking team', 'Their ball'], downed: ['Downed', `${cap(at(spotY))} · 1st & 10`], touchback: ['Touchback', `Ball ${at(spotY)} · 1st & 10`], fair: ['Fair catch', `${cap(at(spotY))} · 1st & 10`], tackle: [`Down ${at(spotY)}`, next + (how ? ' · ' + how : '')] };
+    oob: ['Out of bounds', `${cap(at(spotY))} · ${next}`], recovered: [play.muff ? 'Muffed punt!' : 'Recovered by the kicking team', play.muff ? 'The kicking team falls on it: their ball' : 'Their ball'], downed: ['Downed', `${cap(at(spotY))} · 1st & 10`], touchback: ['Touchback', `Ball ${at(spotY)} · 1st & 10`], fair: ['Fair catch', `${cap(at(spotY))} · 1st & 10`], tackle: [`Down ${at(spotY)}`, next + (how ? ' · ' + how : '')] };
   const m = msgs[res.kind] || ['', ''];
   if (play.kind === 'return') { /* banner handled below */ }
   if (G.pat && res.kind !== 'td') banner('No good', 'Two-point try fails');
@@ -2100,8 +2164,8 @@ function resolvePlay() {
     G.returning = false;
     if (r.kind === 'td') { G.stats.td++; addScore(0, 6); return patChoice(); }
     if (r.kind === 'safety') return safetyAgainstYou();
-    if (r.kind === 'fumble') return later(0.2, () => oppDrive(clamp(100 - spot, 1, 99), play.kickoff ? 'Muffed kickoff recovered by the kicking team' : 'Muffed punt recovered by the kicking team'));
-    if (r.kind === 'recovered') return later(0.2, () => oppDrive(clamp(100 - spot, 1, 99), 'Loose kickoff recovered by the kicking team'));
+    if (r.kind === 'fumble') return later(0.2, () => oppDrive(clamp(100 - spot, 1, 99), 'Fumble on the return: the kicking team recovers'));
+    if (r.kind === 'recovered') return later(0.2, () => oppDrive(clamp(100 - spot, 1, 99), play.muff ? 'Muffed punt: the kicking team recovers' : 'Loose kickoff recovered by the kicking team'));
     spot = play.kickoff && spot <= 0 ? 35 : clamp(spot, 1, 99);
     if (G.clock <= 0) return periodEnd(() => startUserDrive(spot));
     return startUserDrive(spot);
@@ -2344,21 +2408,35 @@ function punt() {
     if (!k.over) tickClock(dt);
     if (k.t < 0.45) kicker.setMode('kick');
     const u = clamp((k.t - 0.4) / k.f.T, 0, 1), to = k.f.to;
-    if (!k.caught && !k.rolling) { if (k.t > 0.4) { flightPoint(k.f, u, ball.position); ball.rotation.x += dt * 8; } }
-    if (k.rolling && !k.over) { // it lands short of him (or past him) and bounces on: the first of your men to get to it downs it
-      k.rollT += dt; const v = clamp(k.rollT / 1.1, 0, 1), e = 1 - (1 - v) * (1 - v);
-      ball.position.set(to.x + (k.rollEnd.x - to.x) * e, 0.14 + 0.9 * Math.abs(Math.sin(v * Math.PI * 2.5)) * (1 - v), to.z + (k.rollEnd.z - to.z) * e); ball.rotation.x += dt * 14 * (1 - v);
-      const toucher = k.rollT > 0.15 ? coverMen().find(p => !p.down && !p.benched && hdist(p.pos, ball.position) < 1.0) : null;
-      if (toucher || v >= 1) {
-        k.over = true; k.endX = ball.position.x; k.downed = true; ball.position.y = 0.14;
-        const c = toucher || coverMen().filter(p => !p.down).sort((a, b) => hdist(a.pos, k.rollEnd) - hdist(b.pos, k.rollEnd))[0]; if (c) { c.setMode('crouch'); c.vel.multiplyScalar(0.2); }
+    if (!k.caught && !k.rolling && !k.loose && !k.deco) { if (k.t > 0.4) { flightPoint(k.f, u, ball.position); ball.rotation.x += dt * 8; } }
+    if (k.deco) { stepBounce(k.deco, dt); showBounce(k.deco, dt); } // out of bounds or in the end zone: dead, but it still bounces away
+    if (k.rolling && !k.over) { // nobody fielded it: it bounces and rolls. Your men can only down it (NFL: the kicking team can't take a punt the receivers never touched)
+      k.rollT += dt; const b = stepBounce(k.roll, dt); showBounce(b, dt);
+      const low = b.p.y < 1.6, toucher = k.rollT > 0.15 && low ? coverMen().find(p => !p.down && !p.benched && hdist(p.pos, b.p) < 1.0) : null;
+      if (b.p.x >= 50) { k.over = true; k.tb = true; flash('Into the end zone: touchback'); k.deco = b; }
+      else if (Math.abs(b.p.z) > HALF_W) { k.over = true; k.oob = true; k.oobX = b.p.x; flash('Out of bounds'); k.deco = b; }
+      else if (toucher || (b.rest && b.t > 0.5)) {
+        k.over = true; k.endX = b.p.x; k.downed = true;
+        const c = toucher || coverMen().filter(p => !p.down).sort((a, q) => hdist(a.pos, b.p) - hdist(q.pos, b.p))[0]; if (c) { c.setMode('crouch'); c.vel.multiplyScalar(0.2); }
         flash(toucher && toucher === k.cover && k.userMoved ? 'You downed it!' : 'Downed');
+      }
+    }
+    if (k.loose && !k.over) { // their returner muffed it: a free ball, and whoever falls on it has it
+      const b = stepBounce(k.loose, dt); showBounce(b, dt);
+      if (Math.abs(b.p.z) > HALF_W || b.p.x >= 50) { k.over = true; k.endX = clamp(b.p.x, -49, 49); k.downed = true; flash('Out of play: their ball'); }
+      else if (b.t > 0.3 && b.p.y < 1.3) {
+        const us = coverMen().find(p => !p.down && !p.benched && hdist(p.pos, b.p) < 0.95), them = def.find(p => !p.down && !p.benched && hdist(p.pos, b.p) < 0.95);
+        if (us || them) { b.p.y = 0.14; b.v.set(0, 0, 0); b.rest = true; ball.position.copy(b.p); } // he's on it
+        if (us) { k.over = true; k.recUs = true; k.endX = b.p.x; us.setMode('crouch'); us.vel.multiplyScalar(0.2); hype(0.9); flash(us === k.cover && k.userMoved ? 'You recovered the muff!' : 'Muffed punt: your team recovers!'); }
+        else if (them) { k.over = true; k.endX = b.p.x; k.downed = true; them.setMode('crouch'); them.vel.multiplyScalar(0.2); flash('They fall on their own muff'); }
       }
     }
     coverTeam(k, dt); returnTeam(k, dt);
     if (!k.caught) { // he reads the flight for a beat, then hurries to where it will come down and settles under it
       const left = Math.max(0.35, 0.4 + k.f.T - k.t - 0.2), aimAt = to, gap = hdist(k.ret.pos, aimAt);
-      if (k.rolling) { // it's bouncing: he gets out of its way and lets your men down it
+      if (k.loose) { // he muffed it: he dives back on it
+        steer(k.ret, ball.position.x, ball.position.z, k.ret.spd, 20, dt); k.ret.setMode('run');
+      } else if (k.rolling) { // it's bouncing: he gets out of its way and lets your men down it
         const bx = k.ret.pos.x - ball.position.x, bz = k.ret.pos.z - ball.position.z, bd = Math.hypot(bx, bz) || 1;
         if (bd < 4) move(k.ret, bx / bd * 4, bz / bd * 4, 12, dt); else move(k.ret, 0, 0, 10, dt); k.ret.setMode(bd < 4 ? 'run' : 'idle');
       } else if (k.t > 0.65 && !k.over) { steer(k.ret, aimAt.x + 0.2, aimAt.z, k.catchable ? clamp(gap / left * 1.7, 1.5, k.ret.spd * 1.05) : k.ret.spd * 1.12, 20, dt); if (gap > 0.8) k.ret.setMode('run'); }
@@ -2366,17 +2444,22 @@ function punt() {
       k.ret.reach = k.catchable && u > 0.75 ? ball.position : null;
     }
     k.ret.fairWave = k.fair && k.catchable && u > 0.3 && u < 0.9 && hdist(k.ret.pos, to) < 4;
-    if (u >= 1 && !k.caught && !k.rolling && !k.over) {
-      if (k.oob) { k.over = true; ball.position.y = 0.14; flash('Out of bounds'); }
-      else if (k.tb) { k.over = true; flash('Touchback'); }
+    if (u >= 1 && !k.caught && !k.rolling && !k.loose && !k.over) {
+      if (k.oob) { k.over = true; flash('Out of bounds'); k.deco = startBounce(ball.position, landingVel(k.f)); }
+      else if (k.tb) { k.over = true; flash('Touchback'); k.deco = startBounce(ball.position, landingVel(k.f)); }
+      else if (k.catchable && chance(k.fair ? 0.02 : 0.045)) { // it goes off his hands
+        k.ret.reach = null; k.ret.fairWave = false; k.ret.setMode('stumble', { dir: 1 });
+        const lv = landingVel(k.f); k.loose = startBounce(ball.position, new V3(lv.x * 0.15 + rnd(-2, 2), 3.2, lv.z * 0.15 + rnd(-2, 2)));
+        flash('Muffed! Loose ball!'); hype(0.8);
+      }
       else if (k.catchable) { k.caught = true; k.ret.reach = null; k.ret.hasBall = true; k.ret.fairWave = false;
         if (k.fair) { k.over = true; k.endX = k.ret.pos.x; k.ret.setMode('idle'); k.ret.vel.set(0, 0, 0); flash('Fair catch'); } else { k.ret.setMode('carry'); flash('Fielded'); } }
-      else { k.rolling = true; k.rollT = 0; }
+      else { k.rolling = true; k.rollT = 0; k.roll = startBounce(ball.position, landingVel(k.f)); }
     }
     if (k.caught && !k.over) { runBack(k, dt); if (!k.over) coverTackles(k); }
     for (const p of allPlayers()) { if (!p.root.visible) continue; if (p.down) p.vel.multiplyScalar(0.85); p.pos.x += p.vel.x * dt; p.pos.z += p.vel.z * dt; const s = Math.hypot(p.vel.x, p.vel.z); if (s > 0.4 && !p.down && !p.wrapping) p.yaw = angLerp(p.yaw, Math.atan2(-p.vel.z, p.vel.x), damp(10, dt)); }
     separate();
-    if (k.over) { if (!k.overAt) { k.overAt = true; ui.setPhase(); } k.doneT += dt; return k.doneT > (k.td ? 2.2 : 0.8); }
+    if (k.over) { if (!k.overAt) { k.overAt = true; ui.setPhase(); } k.doneT += dt; return k.doneT > (k.td ? 2.2 : k.deco || k.recUs ? 1.5 : 0.8); }
     return false;
   };
   kick.after = () => { const k0 = kick; kick = null; kicker.root.visible = false; ui.kick(false); if (possessionOver('user')) return;
@@ -2385,6 +2468,9 @@ function punt() {
       if (G.clock <= 0) return periodEnd(() => kickoffTo('user')); return later(1.2, () => kickoffTo('user'));
     }
     let spot, msg;
+    if (k0.recUs) { // a muffed punt your team fell on: your ball where you recovered it (the kicking team can't run with a muff)
+      const y = clamp(Math.round(xToYard(k0.endX)), 1, 99); banner('Muffed punt!', 'Your team recovers: your ball'); if (G.clock <= 0) return periodEnd(() => startUserDrive(y)); return later(0.8, () => startUserDrive(y));
+    }
     if (k0.oob) { spot = clamp(Math.round(100 - xToYard(k0.oobX)), 1, 99); msg = `Out of bounds at their ${spot}`; }
     else if (k0.tb) { spot = 20; msg = 'Touchback'; }
     else { spot = clamp(Math.round(100 - xToYard(k0.endX)), 1, 99); const ry = Math.round(xToYard(k0.f.to.x) - xToYard(k0.endX)); msg = k0.downed ? `Downed at their ${spot}` : k0.fair ? 'Fair catch' : ry > 0 ? `Punt returned ${ry} yards${k0.byYou ? ': you made the tackle' : k0.oobRet ? ', out of bounds' : ''}` : k0.byYou ? 'You stopped him cold' : 'Punt downed'; }
@@ -2403,7 +2489,7 @@ function coverTeam(k, dt) {
   if (g && !k.over && inputVec().any) k.userMoved = true;
   // once the ball is on the ground it's a live ball: the nearest three race to it (to down a punt, or to fall on a bouncing
   // kickoff before their returner gets it); the rest close in around it
-  const rollers = (k.rolling || k.loose) && !k.caught ? coverMen().filter(p => !p.down && !p.benched && p.root.visible && (p !== g || !k.userMoved)).sort((a, b) => hdist(a.pos, ball.position) - hdist(b.pos, ball.position)).slice(0, 3) : [];
+  const rollers = (k.rolling || k.loose) && !k.caught && !k.over ? coverMen().filter(p => !p.down && !p.benched && p.root.visible && (p !== g || !k.userMoved)).sort((a, b) => hdist(a.pos, ball.position) - hdist(b.pos, ball.position)).slice(0, 3) : [];
   for (const p of coverMen()) {
     if (p.benched || !p.root.visible) continue;
     if (p.tkCd > 0) p.tkCd -= dt; if (p.jamCd > 0) p.jamCd -= dt;
@@ -2560,12 +2646,38 @@ function launchPunt(k, x0, z0) { // where it goes, how long it hangs, and whethe
   k.fair = k.catchable && chance(clamp(0.15 + 0.55 * k.power - 0.1 * (G.oppR.off - 3), 0.05, 0.75));
   const retYards = Math.max(0, Math.round(rnd(-2, 7 + 2.5 * G.oppR.off) * (1.25 - 0.6 * k.power)));
   k.retEnd = to.x - retYards;
-  if (!k.catchable && !k.oob && !k.tb) { // nobody under it: it bounces on, a few yards, and is downed
-    const roll = rnd(2, 9), ex = Math.min(to.x + dir.x * roll, 50.5), ez = clamp(to.z + dir.z * roll, -HALF_W + 0.5, HALF_W - 0.5);
-    k.rollEnd = new V3(ex, 0.14, ez); if (ex >= 50) { k.tb = true; k.catchable = false; }
-  }
   kickArrow.visible = false; ui.kick(false); kicker.setMode('kick'); k.t = 0;
   banner('Punt', `${dist} yards${k.oob ? ', out of bounds' : k.tb ? ', into the end zone' : ''}`);
+}
+
+// ---------- a kicked ball on the turf ----------
+// A football that lands bounces like one: a high first hop, lower ones after, each skipping off at an odd angle (now and
+// then one checks up and kicks back toward the kicker), then it rolls to a stop
+function landingVel(f) { // how a ball in flight f is moving when it comes down
+  const T = f.T || 1; return new V3((f.to.x - f.from.x) / T, ((f.to.y - f.from.y) - 4 * f.apex) / T, (f.to.z - f.from.z) / T);
+}
+function startBounce(at, vel) { return { p: new V3(at.x, Math.max(0.14, at.y), at.z), v: vel.clone(), hops: 0, rest: false, rolling: false, t: 0 }; }
+function stepBounce(b, dt) {
+  b.t += dt; if (b.rest) return b;
+  if (!b.rolling) b.v.y -= GRAV * dt;
+  b.p.x += b.v.x * dt; b.p.z += b.v.z * dt; b.p.y += b.v.y * dt;
+  if (b.p.y <= 0.14) {
+    b.p.y = 0.14;
+    if (b.v.y < 0 && !b.rolling) {
+      b.hops++;
+      const a = rnd(-0.6, 0.6) * (b.hops <= 2 ? 1 : 0.5), keep = rnd(0.42, 0.68), ca = Math.cos(a), sa = Math.sin(a);
+      const nx = b.v.x * ca - b.v.z * sa, nz = b.v.x * sa + b.v.z * ca;
+      b.v.x = nx * keep; b.v.z = nz * keep; b.v.y = -b.v.y * rnd(0.26, 0.44);
+      if (b.hops <= 2 && chance(0.12)) { b.v.x *= -0.45; b.v.z *= -0.45; } // it checks up and kicks back
+      if (b.v.y < 1.0) { b.v.y = 0; b.rolling = true; }
+    }
+  }
+  if (b.rolling) { const sp = Math.hypot(b.v.x, b.v.z), nsp = sp - 7 * dt; if (nsp < 0.25) { b.rest = true; b.v.set(0, 0, 0); } else { b.v.x *= nsp / sp; b.v.z *= nsp / sp; } }
+  return b;
+}
+function showBounce(b, dt) { // put the ball model where the bouncing ball is, tumbling end over end while it hops
+  ball.position.copy(b.p); const sp = Math.hypot(b.v.x, b.v.z);
+  if (!b.rolling) ball.rotation.x += dt * (6 + sp * 1.2); else { ball.rotation.x = 0; ball.rotation.z += dt * sp * 2.2; ball.rotation.y = Math.atan2(-b.v.z, b.v.x) + Math.PI / 2; }
 }
 
 // ---------- punt returns: their punt, your returner ----------
@@ -2786,6 +2898,14 @@ function onsideStep(k, dt) {
   if (k.over) { if (!k.overAt) { k.overAt = true; ui.setPhase(); } k.doneT += dt; return k.doneT > 1.4; }
   return false;
 }
+// the returner touched the ball but didn't hold on: a muff. It's a free ball: if he (or a teammate) gets it back, he can
+// run with it; if their cover team falls on it, it's theirs (NFL: the only way the kicking team gets a punt back)
+function muffLoose(ret, v) {
+  ret.setMode('stumble', { dir: 1 }); ret.reach = null; ret.fairWave = false; play.fair = false;
+  play.phase = 'loose'; play.muff = true; play.clockOn = true;
+  play.bounce = startBounce(new V3(ret.pos.x, 1.2, ret.pos.z), new V3(-(v ? Math.abs(v.x) * 0.1 : 0) + rnd(-2.5, 2.5), 3.4, rnd(-2.5, 2.5)));
+  flash('Muffed! Loose ball: fall on it!'); hype(0.8); ui.setPhase();
+}
 function signalFairCatch() {
   if (mode !== 'live' || !play || play.kind !== 'return' || play.phase !== 'kickair' || play.fair) return;
   if (play.kickoff) { flash('No fair catches on kickoffs: field it and run'); return; }
@@ -2889,34 +3009,36 @@ function updateReturn(dt) {
     if (v.any) { const b = sprintBoost(dt, ret); move(ret, v.fx * ret.spd * b, v.fz * ret.spd * b, runAccel(ret), dt); }
     integrate(dt); return;
   }
-  if (play.phase === 'loose') { // a kickoff that bounced in the field of play: go get it
+  if (play.phase === 'loose') { // a kickoff that bounced in the field of play, or a muffed punt: go get it
+    if (play.bounce) { stepBounce(play.bounce, dt); showBounce(play.bounce, dt); }
     const b = ball.position;
+    if (b.x < -50 && play.bounce && play.bounce.t > 0.2) { b.y = 0.12; flash('Into the end zone'); return endPlay({ kind: 'touchback', x: yardToX(play.kickoff ? 35 : 20), z: 0 }); }
+    if (Math.abs(b.z) > HALF_W) { b.y = 0.12; flash('Out of bounds'); return endPlay({ kind: 'downed', x: b.x, z: clamp(b.z, -HALF_W, HALF_W) }); }
     if (v.any) { const sb = sprintBoost(dt, ret); move(ret, v.fx * ret.spd * sb, v.fz * ret.spd * sb, runAccel(ret), dt); } else steer(ret, b.x, b.z, ret.spd, 20, dt);
-    if (hdist(ret.pos, b) < 0.9) { setCarrier(ret); play.phase = 'run'; flash('Picked it up! Now run'); }
+    const low = b.y < 1.3;
+    if (low && hdist(ret.pos, b) < 0.9) { setCarrier(ret); play.phase = 'run'; play.bounce = null; flash('Picked it up! Now run'); }
     def.forEach(d => { if (d.free > 0) d.free -= dt; if (d.engaged) { d.shed -= dt; if (d.shed <= 0) release(d); return; } d.setMode('run'); steer(d, b.x, b.z, d.spd * 0.97, 14, dt); });
-    const rec = def.find(d => !d.down && !d.benched && !d.engaged && hdist(d.pos, b) < 0.9);
+    const rec = low && play.phase === 'loose' ? def.find(d => !d.down && !d.benched && !d.engaged && hdist(d.pos, b) < 0.9) : null;
     if (rec) { rec.setMode('crouch'); rec.vel.multiplyScalar(0.2); return endPlay({ kind: 'recovered', x: b.x, z: b.z }); } // they got there first
     returnBlocking(dt);
     integrate(dt); separate(); return;
   }
   if (play.phase === 'roll') { // their punt hit the turf and bounces on: their cover team races to down it. You can let it go
     // (safer) or run into it and scoop it up, but a bouncing ball is easy to muff
-    const R = play.roll, b = ball.position; R.t += dt;
-    const w = clamp(R.t / R.T, 0, 1), e = 1 - (1 - w) * (1 - w);
-    b.set(lerp(R.x0, R.ex, e), 0.14 + 0.8 * Math.abs(Math.sin(w * Math.PI * 2.5)) * (1 - w), lerp(R.z0, R.ez, e)); ball.rotation.x += dt * 14 * (1 - w);
+    const R = stepBounce(play.roll, dt), b = ball.position; showBounce(R, dt);
     if (b.x < -50) { b.y = 0.12; flash('Into the end zone'); return endPlay({ kind: 'touchback', x: yardToX(20), z: 0 }); }
     if (Math.abs(b.z) > HALF_W) { b.y = 0.12; flash('Out of bounds'); return endPlay({ kind: 'downed', x: b.x, z: clamp(b.z, -HALF_W, HALF_W) }); }
     if (v.any) { const sb = sprintBoost(dt, ret); move(ret, v.fx * ret.spd * sb, v.fz * ret.spd * sb, runAccel(ret), dt); } else move(ret, 0, 0, 10, dt);
-    if (R.t > 0.1 && hdist(ret.pos, b) < 0.9) {
-      if (chance(0.15)) { flash('Muffed!'); return endPlay({ kind: 'fumble', x: b.x, z: b.z }); }
+    if (R.t > 0.1 && b.y < 1.3 && hdist(ret.pos, b) < 0.9) {
+      if (chance(0.15)) { muffLoose(ret, R.v); return; }
       setCarrier(ret); play.phase = 'run'; hype(0.5); flash('Scooped it up! Now run'); integrate(dt); return;
     }
     const chasers = def.filter(d => !d.benched && !d.down && !d.engaged).sort((a, c) => hdist(a.pos, b) - hdist(c.pos, b)).slice(0, 3);
     def.forEach(d => { if (d.benched) return; if (d.free > 0) d.free -= dt; if (d.engaged) { d.shed -= dt; if (d.shed <= 0) release(d); return; }
       if (chasers.includes(d)) { d.setMode('run'); steer(d, b.x, b.z, d.spd, 16, dt); } else coverLane(d, { to: b }, ret, dt); });
-    const toucher = R.t > 0.2 ? def.find(d => !d.down && !d.benched && hdist(d.pos, b) < 0.9) : null;
-    if (toucher) { toucher.setMode('crouch'); toucher.vel.multiplyScalar(0.2); flash('Downed by their cover team'); return endPlay({ kind: 'downed', x: b.x, z: b.z }); }
-    if (w >= 1 && (R.rest = (R.rest || 0) + dt) > 0.9) { flash('It stopped rolling: dead ball'); return endPlay({ kind: 'downed', x: b.x, z: b.z }); }
+    const toucher = R.t > 0.2 && b.y < 1.3 ? def.find(d => !d.down && !d.benched && hdist(d.pos, b) < 0.9) : null; // they can only down it, never take it
+    if (toucher) { toucher.setMode('crouch'); toucher.vel.multiplyScalar(0.2); flash('Downed by their cover team: your ball'); return endPlay({ kind: 'downed', x: b.x, z: b.z }); }
+    if (R.rest && (R.restT = (R.restT || 0) + dt) > 0.9) { flash('It stopped rolling: dead ball, your ball'); return endPlay({ kind: 'downed', x: b.x, z: b.z }); }
     returnBlocking(dt);
     integrate(dt); separate(); return;
   }
@@ -2935,18 +3057,17 @@ function updateReturn(dt) {
         ret.reach = null;
         if (hdist(ret.pos, k.to) < (play.kickoff ? 2.3 : 3.6)) { // a punt: anywhere near the ring is close enough
           play.clockOn = true; play.clockAtTouch = G.clock;
-          if (chance(0.015)) { flash('Muffed!'); return endPlay({ kind: 'fumble', x: ret.pos.x, z: ret.pos.z }); }
+          if (chance(0.015)) { muffLoose(ret, landingVel(k)); return; }
           ret.fairWave = false;
           if (play.fair) { ret.hasBall = true; play.ballOwner = ret; ret.setMode('idle'); ret.vel.set(0, 0, 0); return endPlay({ kind: 'fair', x: ret.pos.x, z: ret.pos.z }); }
           setCarrier(ret); play.phase = 'run'; hype(0.5);
           if (play.kickoff && ret.pos.x < -50) { play.ezT = 0; flash('In the end zone: run it out, or stay put for a touchback'); } else flash('Fielded! Now run');
         } else if (play.kickoff) {
           if (k.to.x < -50) { ball.position.y = 0.12; return endPlay({ kind: 'touchback', x: yardToX(35), z: 0 }); }
-          play.phase = 'loose'; play.clockOn = true; ball.position.set(k.to.x, 0.12, k.to.z); flash('It bounced: go get it!'); ui.setPhase();
+          play.phase = 'loose'; play.clockOn = true; play.bounce = startBounce(new V3(k.to.x, 1.0, k.to.z), landingVel(k).multiplyScalar(0.8)); flash('It bounced: go get it!'); ui.setPhase();
         } else { // a punt nobody caught bounces on toward your goal line
-          const dx = k.to.x - k.from.x, dz = k.to.z - k.from.z, dl = Math.hypot(dx, dz) || 1, dist = rnd(3, 11);
-          play.phase = 'roll'; play.roll = { x0: k.to.x, z0: k.to.z, ex: k.to.x + dx / dl * dist, ez: k.to.z + dz / dl * dist + rnd(-2.5, 2.5), t: 0, T: rnd(1.0, 1.5) };
-          ball.position.set(k.to.x, 0.14, k.to.z); flash('It hit the ground: stay away, or scoop it up'); ui.setPhase();
+          play.phase = 'roll'; play.roll = startBounce(new V3(k.to.x, 1.0, k.to.z), landingVel(k));
+          flash('It hit the ground: stay away, or scoop it up'); ui.setPhase();
         }
       }
     }
@@ -3245,7 +3366,7 @@ function aimAt(ev) {
   let lock = scr, ld = 5.5;
   if (!lock) for (const r of eligible()) { if (!r.route || r.down) continue; const d = hdist(r.pos, pt); if (d < ld) { ld = d; lock = r; } }
   aiming.lock = lock; aiming.raw = pt;
-  aiming.run = !lock && pt.x < O.QB.pos.x - 1.5; // pulling back behind the quarterback means he keeps it and runs
+  aiming.run = false;
   updateAimTarget(); drawAim();
 }
 function updateAimTarget() {
@@ -3483,7 +3604,7 @@ const ui = {
     show('#hud', inGame); show('#miniWrap', inGame && mode !== 'over'); show('#presnap', mode === 'presnap' && !this.modalOpen);
     const covering = mode === 'kick' && !!kick && !!kick.cover && !kick.over; // you're running down the field on your own punt
     show('#touch', isTouch && (mode === 'live' || covering));
-    { const sb = document.querySelector('#acts [data-a=spin]'); if (sb) sb.textContent = mode === 'live' && play && play.kind === 'return' && play.phase === 'kickair' && !play.kickoff ? 'Fair catch' : 'Spin'; }
+    { const sb = document.querySelector('#acts [data-a=dive]'); if (sb) sb.textContent = mode === 'live' && play && play.kind === 'return' && play.phase === 'kickair' && !play.kickoff ? 'Fair catch' : 'Dive'; }
     show('#bView', inGame && mode !== 'over'); $('#bView').textContent = settings.fp ? 'Camera: first person (V)' : 'Camera: behind (V)'; show('#meters', mode === 'live' && !!play && !play.special && ['run', 'air', 'dropback', 'kickair', 'loose'].includes(play.phase) || covering); // the sprint bar, whenever you control someone
     show('#hint', inGame && mode !== 'over');
     if (!G) return;
@@ -3493,19 +3614,17 @@ const ui = {
       $('#bTO').innerHTML = `Timeout <small>(T) ${G.toLeft} left</small>`; $('#bTO').disabled = G.toLeft <= 0 || !G.clockRun;
     }
     const k = isTouch;
-    const h = { presnap: k ? 'Press the field to snap, keep your finger down and drag onto a receiver, release to throw. Tap the running back in the blue circle to hand off.' : 'Press the field to snap, hold and drag onto a receiver, release to throw · <kbd>Space</kbd> snap · <kbd>R</kbd> pass to the running back · click the running back or the <b>Hand off</b> button to run it',
-      dropback: k ? 'Touch a receiver to lock on, release to throw. Drag to the screen edge to look left or right. Pull back behind the QB and release to run it yourself. Second finger = bullet.' : `<kbd>W A S D</kbd> moves the QB · <kbd>arrows</kbd> steer the receiver in the green ring (<kbd>Tab</kbd> switches) · drag onto a receiver and release, or <kbd>1</kbd>-<kbd>5</kbd>, to throw · <kbd>R</kbd> to the running back · <kbd>G</kbd> QB run · <kbd>Shift</kbd> sprint · <kbd>B</kbd> bullet ${play && play.bullet ? '<b>on</b>' : 'off'}`,
-      air: k ? 'You control the receiver it was thrown to: steer him to the landing ring with the joystick. Dive to stretch for it.' : 'You control the receiver it was thrown to: steer him to the landing ring with <kbd>W A S D</kbd> (in first person the view moves behind him and <kbd>W</kbd> runs at the ring) · <kbd>Space</kbd> dives',
-      run: k ? 'Joystick runs. Juke, spin, dive, sprint, back.' : '<kbd>W A S D</kbd> or arrows to run · <kbd>Q</kbd>/<kbd>E</kbd> juke · <kbd>F</kbd> spin · <kbd>Space</kbd> dive · <kbd>Shift</kbd> sprint',
-      roll: k ? 'The punt is bouncing: let it go and their cover team downs it, or run into it to scoop it up (it can be muffed).' : 'The punt is bouncing: let it go and their cover team downs it, or run into it with <kbd>W A S D</kbd> to scoop it up (it can be muffed)',
-      loose: k ? 'The kickoff bounced: get to it before their cover team falls on it!' : 'The kickoff bounced: get to it with <kbd>W A S D</kbd> before their cover team falls on it!',
-      ret: k ? `Get under the ball, then run with the joystick.${play && !play.kickoff ? ' Fair catch: the button before it arrives.' : ''}` : `Get under the ${play && play.kickoff ? 'kickoff' : 'punt'}, then run it back with <kbd>W A S D</kbd>${play && play.kickoff ? ' · caught in the end zone, stay put for a touchback' : ' · <kbd>F</kbd> before it arrives: fair catch'}`,
-      kick: (k ? 'Tap to stop the power bar, then tap again to aim.' : '<kbd>Space</kbd> or click: stop the power bar, then stop the aim arrow') + (kick && kick.ko && kick.canOnside && kick.stage === 'power' ? (k ? ' The Onside button switches to an onside kick.' : ' · <kbd>O</kbd> onside kick') : ''),
+    const h = { presnap: k ? 'Tap the field to snap. Then press a receiver and let go to throw, or tap the running back to hand off.' : '<kbd>Space</kbd> snap · click the running back to hand off',
+      dropback: k ? 'Press a receiver and let go to throw. Move the QB past the line and he runs.' : '<kbd>W A S D</kbd> move the QB (past the line, he runs) · click a receiver, or <kbd>1</kbd>-<kbd>5</kbd>, to throw · <kbd>Shift</kbd> sprint',
+      air: k ? 'Steer your receiver to the ring. Dive to stretch for it.' : '<kbd>W A S D</kbd> run to the ring · <kbd>Space</kbd> dive',
+      run: k ? 'Joystick runs. Move picks a juke or a spin. Dive, Sprint.' : '<kbd>W A S D</kbd> run · <kbd>E</kbd> juke or spin · <kbd>Space</kbd> dive · <kbd>Shift</kbd> sprint',
+      roll: k ? 'The punt is bouncing: let it go, or run onto it to pick it up (it can slip out).' : 'The punt is bouncing: let it go, or run onto it with <kbd>W A S D</kbd> (it can slip out)',
+      loose: k ? 'Loose ball: get to it first!' : 'Loose ball: get to it first with <kbd>W A S D</kbd>!',
+      ret: k ? `Get under the ball, then run.${play && !play.kickoff ? ' Fair catch: the button before it lands.' : ''}` : `<kbd>W A S D</kbd> get under it, then run${play && play.kickoff ? '' : ' · <kbd>Space</kbd> fair catch'}`,
+      kick: (k ? 'Tap to stop the power, then tap to aim.' : '<kbd>Space</kbd> stop the power, then the aim') + (kick && kick.ko && kick.canOnside && kick.stage === 'power' ? (k ? ' Onside: the button.' : ' · <kbd>O</kbd> onside') : ''),
       cover: kick && kick.onside
-        ? (k ? 'You control the kicker in the yellow ring: joystick to run, Sprint, Dive on the ball. Your team can touch it once it has gone 10 yards.' : 'You control the kicker in the yellow ring: <kbd>W A S D</kbd> run · <kbd>Shift</kbd> sprint · <kbd>Space</kbd> dive on the ball · run onto it to recover it · your team can touch it once it has gone 10 yards')
-        : kick && kick.ko
-        ? (k ? 'You control the kicker in the yellow ring: joystick to run, Sprint, Dive to tackle. Your teammates hold until the ball comes down.' : 'You control the kicker in the yellow ring: <kbd>W A S D</kbd> run · <kbd>Shift</kbd> sprint · <kbd>Space</kbd> diving tackle · run into the returner to tackle him · your teammates hold until the ball comes down')
-        : (k ? 'You control the punter in the yellow ring: joystick to run, Sprint, Dive to tackle. Touch a bouncing ball to down it.' : 'You control the punter in the yellow ring: <kbd>W A S D</kbd> run · <kbd>Shift</kbd> sprint · <kbd>Space</kbd> diving tackle · run into the returner to tackle him · touch a bouncing ball to down it'),
+        ? (k ? 'You are the kicker: get to the ball after it goes 10 yards. Dive on it.' : '<kbd>W A S D</kbd> run · <kbd>Space</kbd> dive on the ball (after 10 yards)')
+        : (k ? 'You are the kicker: run down and tackle the returner. Dive to tackle.' : '<kbd>W A S D</kbd> run · run into the returner to tackle · <kbd>Space</kbd> dive'),
       sim: '' };
     let key = mode === 'presnap' ? 'presnap' : covering ? 'cover' : mode === 'kick' ? (kick && kick.punt && kick.stage === 'fly' ? '' : 'kick') : mode === 'sim' ? 'sim' : play && (mode === 'live' || mode === 'dead') ? (play.kind === 'return' && play.phase === 'kickair' ? 'ret' : play.kind === 'return' && (play.phase === 'roll' || play.phase === 'loose') ? play.phase : play.phase === 'air' ? 'air' : play.phase === 'run' || play.phase === 'handoff' ? 'run' : 'dropback') : '';
     $('#hint').innerHTML = h[key] || '';
@@ -3625,12 +3744,10 @@ window.addEventListener('keydown', e => {
     const n = { Digit1: 0, Digit2: 1, Digit3: 2, Digit4: 3, Digit5: 4, Numpad1: 0, Numpad2: 1, Numpad3: 2, Numpad4: 3, Numpad5: 4 }[code];
     if (play && play.phase === 'dropback') {
       if (n !== undefined) throwTo(n, bulletOn());
-      else if (code === 'KeyR') { play.autoRB = false; if (O.QB.hasBall) throwToRole('RB', bulletOn()); else play.autoRB = true; } // R: pass to the running back
-      else if (code === 'KeyG') { if (O.QB.hasBall) qbKeeper(); else play.queued = { run: true }; } // G: quarterback keeps it and runs
-      else if (code === 'Tab') cycleArrowReceiver(); // which receiver the arrow keys steer
-      else if (code === 'KeyB') toggleBullet(); // bullet pass on or off for this throw
+      else if (code === 'KeyR') { play.autoRB = false; if (O.QB.hasBall) throwToRole('RB', bulletOn()); else play.autoRB = true; } // R: pass to the running back (only while he's behind the line)
     }
-    if (code === 'KeyQ') doJuke(-1); else if (code === 'KeyE') doJuke(1); else if (code === 'KeyF') { if (play && play.kind === 'return' && play.phase === 'kickair') signalFairCatch(); else doSpin(); } else if (code === 'Space') doDive();
+    // one move key and one dive key: E picks a juke or a spin for you; Space dives (or calls a fair catch while a punt is in the air)
+    if (code === 'KeyE' || code === 'KeyQ') doMove(); else if (code === 'Space') { if (play && play.kind === 'return' && play.phase === 'kickair') signalFairCatch(); else doDive(); }
   } else if (mode === 'kick') { if (kick && kick.cover) { if (code === 'Space') coverDive(); } else if (code === 'KeyO') toggleOnside(); else if (code === 'Space' || code === 'Enter') kickPress(); }
 });
 window.addEventListener('keyup', e => { keys[e.code] = false; });
@@ -3668,7 +3785,6 @@ cvs.addEventListener('pointerup', e => {
   if (mode !== 'live' || !play || play.phase !== 'dropback') return;
   if (a.fromSnap && performance.now() - a.t0 < 220 && Math.hypot(e.clientX - a.x0, e.clientY - a.y0) < 10) return; // a quick tap only snaps the ball
   const bullet = a.bullet || bulletOn();
-  if (a.run) { if (O.QB.hasBall) qbKeeper(); else play.queued = { run: true }; return; }
   if (a.target && hdist(O.QB.pos, a.target) > 2.5) { if (O.QB.hasBall) queueThrow(a.target, bullet, a.lock); else play.queued = { target: a.target.clone(), bullet, lock: a.lock }; }
 });
 cvs.addEventListener('pointerleave', () => { if (!aiming) lookX = 0; });
@@ -3682,7 +3798,7 @@ cvs.addEventListener('pointercancel', e => { if (aiming && e.pointerId === aimin
   joy.addEventListener('pointerup', je); joy.addEventListener('pointercancel', je);
   $('#acts').querySelectorAll('button').forEach(b => {
     const a = b.dataset.a;
-    b.addEventListener('pointerdown', e => { e.preventDefault(); if (a === 'jukeL') doJuke(-1); else if (a === 'jukeR') doJuke(1); else if (a === 'spin') { if (play && play.kind === 'return' && play.phase === 'kickair') signalFairCatch(); else doSpin(); } else if (a === 'dive') doDive(); else if (a === 'back') touchState.back = true; else if (a === 'sprint') touchState.sprint = true; });
+    b.addEventListener('pointerdown', e => { e.preventDefault(); if (a === 'move') doMove(); else if (a === 'dive') { if (play && play.kind === 'return' && play.phase === 'kickair') signalFairCatch(); else doDive(); } else if (a === 'sprint') touchState.sprint = true; });
     const up = () => { if (a === 'back') touchState.back = false; if (a === 'sprint') touchState.sprint = false; };
     b.addEventListener('pointerup', up); b.addEventListener('pointerleave', up); b.addEventListener('pointercancel', up);
   });
@@ -3743,7 +3859,6 @@ function showMenu() {
   [qbRing, rbRing, recRing, landRing, landDot, ballShadow, trail, burst, ...openMarks].forEach(m => m.visible = false); hideAim(); sim = null; sp = null;
   show('#panel', false); show('#menu', true); segs(); startTips(); acctButton(); show('#mFeed', feedbackOn());
   const has = career && !career.quick; show('#mCont', !!has);
-  $('#mTourSub').textContent = tour && !tour.done ? `continue: ${tourNextText()}` : 'a knockout bracket';
   if (has) $('#mContSub').textContent = `${teamById(career.teamId).name} · season ${career.season}`;
 
   fitMenu();
@@ -3774,33 +3889,81 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitMenu);
 $('#mNew').addEventListener('click', teamPicker);
 $('#mCont').addEventListener('click', () => hub());
 $('#mQuick').addEventListener('click', quickGame);
-$('#mTour').addEventListener('click', () => tour ? tourHub() : tourSetup());
-$('#mHow').addEventListener('click', howTo);
-function openPanel(html) { show('#menu', false); panel.innerHTML = html; show('#panel', true); panel.scrollTop = 0; const b = panel.querySelector('.back'); if (b) b.addEventListener('click', showMenu); }
+$('#mHow').addEventListener('click', () => howTo());
+function openPanel(html) { show('#menu', false); panel.innerHTML = `<div class="pwrap">${html}</div>`; show('#panel', true); panel.scrollTop = 0; const b = panel.querySelector('.back'); if (b) b.addEventListener('click', showMenu); fitPanel(); }
+// ---------- no scrolling: every screen fits the window ----------
+// Lists that are too long for the window are split into pages (‹ 1 / 3 ›) instead of scrolling. If the screen still
+// doesn't fit, it shrinks a little; only a window too small to read lets it scroll.
+function fitPanel() {
+  if (panel.classList.contains('hidden')) return;
+  const w = panel.querySelector('.pwrap'); if (!w) return;
+  panel.classList.remove('tall'); w.style.zoom = '';
+  panel.querySelectorAll('.pager').forEach(e => e.remove());
+  panel.querySelectorAll('.pgoff').forEach(e => e.classList.remove('pgoff'));
+  const over = () => panel.scrollHeight > panel.clientHeight + 1;
+  if (!over()) return;
+  // every list that could be paged; the main one on a screen (pgmain) gives up its rows last
+  const boxes = [...panel.querySelectorAll('.list, .results, .board, .pgable, table.standings tbody')]
+    .filter(el => el.offsetParent && el.children.length > (el.tagName === 'TBODY' ? 8 : 3))
+    .map(el => { const cs = getComputedStyle(el), cols = cs.display === 'grid' ? Math.max(1, cs.gridTemplateColumns.split(' ').length) : 1;
+      return { el, items: [...el.children], k: el.children.length, cols, wt: el.classList.contains('pgmain') ? 0.5 : 1, pg: null }; });
+  const apply = b => {
+    b.items.forEach((it, i) => it.classList.toggle('pgoff', i >= b.k));
+    if (!b.pg) { b.pg = document.createElement('div'); b.pg.className = 'pager'; b.pg.innerHTML = '<button type="button" data-d="-1" aria-label="Previous page">‹</button><span>1 / 9</span><button type="button" data-d="1" aria-label="Next page">›</button>'; (b.el.tagName === 'TBODY' ? b.el.closest('table') : b.el).after(b.pg); }
+  };
+  // take a row at a time from whichever list is tallest, until the screen fits
+  for (let guard = 0; over() && guard < 300; guard++) {
+    let b = null, bh = 0;
+    for (const x of boxes) { if (x.k <= x.cols) continue; const h = x.el.offsetHeight * x.wt; if (h > bh) { bh = h; b = x; } }
+    if (!b) break;
+    b.k = Math.max(b.cols, b.k - b.cols); apply(b);
+  }
+  for (const b of boxes) {
+    if (!b.pg) continue;
+    const per = b.k, n = b.items.length, pages = Math.ceil(n / per); let cur = 0;
+    const go = q => { cur = (q + pages) % pages; b.items.forEach((it, i) => it.classList.toggle('pgoff', i < cur * per || i >= (cur + 1) * per)); b.pg.querySelector('span').textContent = `${cur + 1} / ${pages}`; };
+    b.pg.addEventListener('click', e => { const t = e.target.closest('button'); if (t) go(cur + +t.dataset.d); });
+    go(0);
+  }
+  if (over()) { const z = Math.max(0.6, panel.clientHeight / panel.scrollHeight * 0.98); w.style.zoom = z.toFixed(3); if (over()) panel.classList.add('tall'); }
+}
+addEventListener('resize', () => fitPanel());
 function crest(t, size = 64) { return `<div class="crest" style="background:${t.c1};border-color:${t.c2};width:${size}px;height:${size}px">${t.id}</div>`; }
 function teamPicker() {
   let short = false;
   const grid = cf => DIV_NAMES.map((dn, dv) => `<div class="sect">${CONF_NAMES[cf]} ${dn}</div><div class="grid4">${divTeams(cf, dv).map(id => { const t = teamById(id); return `<button class="tpick" data-id="${id}">${crest(t, 38)}<b>${esc(t.city)} ${esc(t.name)}</b></button>`; }).join('')}</div>`).join('');
-  openPanel(`<div class="howto" style="max-width:1040px"><button class="back">Main menu</button><div class="box"><h2>Pick your team</h2><p style="color:var(--quiet);margin-top:0">32 teams in the real NFL cities (the team names are made up), in two conferences, Liberty and Frontier, each with four divisions of four, like the pros. Ratings are reshuffled for each new career.</p>
+  openPanel(`<div class="howto" style="max-width:1300px"><button class="back">Main menu</button><div class="box"><h2>Pick your team</h2><p style="color:var(--quiet);margin-top:0">32 teams in the real NFL cities (the team names are made up), in two conferences, Liberty and Frontier, each with four divisions of four, like the pros. Ratings are reshuffled for each new career.</p>
     <div class="tabs seg" id="seasonLen"><button data-len="full" aria-pressed="true">Full season · 17 games</button><button data-len="short" aria-pressed="false">Short season · 8 games</button></div>
-    <h3>Liberty Conference</h3>${grid(0)}<h3 style="margin-top:22px">Frontier Conference</h3>${grid(1)}</div></div>`);
+    <div class="confs"><div><h3>Liberty Conference</h3>${grid(0)}</div><div><h3>Frontier Conference</h3>${grid(1)}</div></div></div></div>`);
   panel.querySelectorAll('#seasonLen button').forEach(b => b.addEventListener('click', () => { short = b.dataset.len === 'short'; panel.querySelectorAll('#seasonLen button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); }));
   panel.querySelectorAll('.tpick').forEach(b => b.addEventListener('click', () => newCareer(b.dataset.id, short)));
 }
-function howTo() {
-  openPanel(`<div class="howto"><button class="back">Main menu</button><div class="box"><h2>How to play</h2>
-  <p style="color:var(--quiet)">You play every offensive snap. When the other team has the ball, its drive is simulated and your defense unit's rating decides how it goes.</p>
-  <h3>Before the snap</h3><dl><dt>Press the field / Space</dt><dd>Snap a pass play. Keep holding and drag onto a receiver to throw. Routes are drawn on the field and in the mini map. The quarterback has a white circle.</dd><dt>R</dt><dd>Pass play with the ball going to the running back as soon as he is out of the backfield.</dd><dt>Click the RB</dt><dd>The running back has a blue circle: click him to hand it off. In first person, where he may be out of view, use the Hand off button under the play list instead.</dd><dt>C</dt><dd>Audible: the offense shifts into a new formation, with new routes and a new run call (3 per game).</dd><dt>T</dt><dd>Timeout (2 each half): before the snap it stops the clock right away. Press T, or tap the timeouts under the score, during a play and the clock stops when the play ends.</dd><dt>F on a punt</dt><dd>Fair catch: press it while the punt is in the air. Catch it and nobody may hit you; your drive starts there. Not allowed on kickoffs.</dd><dt>V</dt><dd>Switch between the behind-the-play camera and first person.</dd></dl>
-  <h3>The clock</h3><p>NFL rules, scaled to your quarter length. It stops for incomplete passes, scores, changes of possession, timeouts and the two-minute warning, and stays stopped until the snap. Out of bounds stops it until the snap only in the last 2:00 of the first half and the last 5:00 of the second; earlier it starts again before the snap. First downs don't stop it. Between plays a running clock runs for up to a 40-second play clock. An amber clock is stopped.</p>
-  <h3>Kickoffs</h3><p>The team that received the opening kickoff kicks off to start the second half, and the scoring team kicks off after a score. Kickoffs follow the 2025 rules: nobody but the kicker and the returners moves until the ball is caught or lands. A kick into the end zone, or a return downed there, is a touchback to the 35. A kick out of bounds or short of the 20 puts the ball at the 40. When you kick off, you set the power and the aim the way you punt, then you control the kicker: chase it down and make the tackle (<kbd>W A S D</kbd>, <kbd>Shift</kbd> to sprint, <kbd>Space</kbd> for a diving tackle).</p><p><b>Onside kicks.</b> When you're behind, press <kbd>O</kbd> (or the Onside button) before you set the power. Both teams line up close, and the ball hops and bounces along the ground. Your team can't touch it until it has gone 10 yards; theirs can grab it any time. A soft kick is a fast grounder that's hard to field; more power pops it up high so your team can get under it. Whoever comes up with it has the ball there, so get to it with your kicker (<kbd>Space</kbd> dives on it). A ball can squirt loose out of a crowd. The other team may try one on you late in a game when they're behind.</p>
-  <h3 style="margin-top:14px">Quarterback</h3><dl><dt>W A S D</dt><dd>Move. He keeps facing downfield as he retreats; hold S to drop deeper. Hold Shift to sprint.</dd><dt>Press on a receiver</dt><dd>Locks on (anywhere near him counts, and it stays on him until you move clearly to someone else): the dotted line shows the ball's path, led to where he will be. The game slows a little while you aim. Release to throw. Coloured diamonds show who is open (green), tight (yellow) or covered (red).</dd><dt>Arrow keys, Tab</dt><dd>Before the throw, W A S D moves the quarterback and the arrow keys steer one receiver (green ring) off his route to get open. Tab switches receivers. Let go and he keeps working to open space.</dd><dt>1 to 5</dt><dd>Throw to that receiver in the play list.</dd><dt>Arm range</dt><dd>While you aim, a half circle on the grass shows how far he can throw it in the air (about 51 yards for a 3-star quarterback, less for a bullet). Aim past it and the dots turn red: the ball dies short.</dd><dt>R</dt><dd>Throw to the running back.</dd><dt>B or right button</dt><dd>Bullet pass: faster and flatter, harder to catch. B switches it on or off for the throw.</dd><dt>G, or pull back and release</dt><dd>The quarterback tucks it and runs. Running past the line of scrimmage does the same.</dd></dl>
-  <h3 style="margin-top:14px">Ball in the air</h3><dl><dt>W A S D</dt><dd>Run your receiver at the ball; others nearby break on it too.</dd><dt>Space</dt><dd>Diving catch.</dd></dl>
-  <h3 style="margin-top:14px">Punting</h3><p>On any fourth down you can punt. Past midfield, a soft punt aimed for a corner pins them deep. Press Space (or tap) to stop the power bar, then again to stop the aim arrow. More power means more distance and more hang time, so your coverage gets downfield. Their returner lines up deep in the middle: aim toward a sideline and he may not get there, so it rolls and is downed. Over the sideline is out of bounds, with no return. A high, long punt he can reach, he catches and runs back or calls a fair catch.</p>
-  <h3 style="margin-top:14px">Punt returns</h3><p>Your returner lines up deep and the punter kicks away from him. Watch the ring on the grass and run him toward it. Once he's within a few yards, you can let go of the keys and he settles under it. Anywhere near the ring is close enough to catch it, or press F for a fair catch. Let it drop and the coverage team downs it.</p>
-  <h3 style="margin-top:14px">Injuries</h3><p>A hard hit can knock a player out of the game. The best healthy reserve at his position comes in, or a 1½-star fill-in if you have nobody. In a career he also misses games: check the injury report in the front office.</p>
-  <h3 style="margin-top:14px">Ball carrier</h3><dl><dt>W A S D / arrows</dt><dd>Run in any direction, including backwards. Let go and he keeps running the way he is heading.</dd><dt>Q / E</dt><dd>Juke left or right. Nearby tacklers may bite and stumble.</dd><dt>F</dt><dd>Spin move: harder to tackle for a moment.</dd><dt>Space</dt><dd>Dive: he launches two yards forward and is down where he lands (over the goal line, it is a touchdown). Defenders can't tackle him in the air.</dd><dt>Shift</dt><dd>Sprint while the bar lasts.</dd><dt>Stiff arm</dt><dd>Happens on its own; the better the player, the more often. Backs and tight ends are best at it.</dd><dt>★ players</dt><dd>Your three best receivers and backs: cleaner hands catches, a bigger catch radius, sharper cuts and more stiff arms.</dd></dl>
-  <h3 style="margin-top:14px">Kicking</h3><dl><dt>Space or tap</dt><dd>Stop the power bar, then stop the swinging arrow between the posts. Watch the wind.</dd></dl>
-  <h3 style="margin-top:14px">Phones and tablets</h3><dl><dt>Joystick</dt><dd>Bottom left moves the QB or the runner.</dd><dt>Touch the field</dt><dd>Aim and throw; a second finger toggles a bullet pass.</dd></dl></div></div>`);
+function howTo(sec = 'basics') {
+  const S = {
+    basics: ['The basics', `<div><h3>What you do</h3><p>You play every offensive snap: march down the field and score. When the other team has the ball, its drive is simulated and your defense's rating decides how it goes.</p></div>
+      <div><h3>Downs</h3><p>You get four downs to gain 10 yards. Make it and you get a fresh 1st &amp; 10. An incomplete pass costs a down and the ball stays put. On 4th down you can go for it, punt, or kick a field goal in range.</p></div>
+      <div><h3>Scoring</h3><p>Touchdown 6 points, then kick the extra point or go for two from the 2. Field goal 3. Safety 2 for the defense.</p></div>
+      <div><h3>The screen</h3><p>Scoreboard and clock at the top, with the down and distance in the yellow bar and the controls you need right now under it. The mini map at the top left shows every player and your routes; the number next to each receiver is his quick-throw key.</p></div>
+      <div><h3>Difficulty</h3><p>Hard: defenders contain the edges and spy your quarterback. Easy gives you more room to run.</p></div>`],
+    offense: ['Offense', `<div><h3>Before the snap</h3><dl><dt>Space / click the field</dt><dd>Snap a pass play. Keep holding and drag onto a receiver to throw.</dd><dt>Click the running back</dt><dd>Hand off (or the Hand off button under the play list).</dd><dt>C</dt><dd>Audible: a new formation with new routes (3 a game).</dd><dt>T</dt><dd>Timeout, 2 a half. During a play it stops the clock when the play ends.</dd><dt>V</dt><dd>Camera: behind the play or first person.</dd></dl></div>
+      <div><h3>Quarterback</h3><dl><dt>W A S D</dt><dd>Move him. Run him past the line of scrimmage and he takes off: your blockers turn and clear the way.</dd><dt>Click a receiver</dt><dd>Locks on and shows the ball's path; let go to throw. Green diamonds mean open, yellow tight, red covered. A half circle shows how far he can throw.</dd><dt>1 to 5</dt><dd>Throw to that receiver in the play list.</dd><dt>R</dt><dd>Throw to the running back, while he's still behind the line.</dd><dt>Shift</dt><dd>Sprint while the bar lasts.</dd></dl></div>
+      <div><h3>Ball in the air</h3><dl><dt>W A S D</dt><dd>Run your receiver to the ring where it comes down.</dd><dt>Space</dt><dd>Diving catch.</dd></dl></div>
+      <div><h3>With the ball</h3><dl><dt>W A S D</dt><dd>Run. Let go and he keeps going the way he's heading.</dd><dt>E</dt><dd>A move: a juke away from the nearest tackler, or a spin when one is right in front of you.</dd><dt>Space</dt><dd>Dive two yards forward (over the goal line, it's a touchdown).</dd><dt>Shift</dt><dd>Sprint.</dd><dt>Stiff arm</dt><dd>Happens on its own, more for better players. ★ players have surer hands and sharper cuts.</dd></dl></div>`],
+    kicks: ['Kicks and returns', `<div><h3>Field goals</h3><p>Space (or tap) stops the power bar, then stops the arrow swinging between the posts. Watch the wind.</p></div>
+      <div><h3>Punts</h3><p>Set the power and the aim the same way. More power means more distance and hang time. Then you take over the punter: run him down and make the tackle (Space for a diving tackle).</p><p>A punt that lands bounces and rolls. The kicking team can only <b>down</b> a punt nobody touched: they get the ball only if the returner fumbles or muffs it.</p></div>
+      <div><h3>Punt returns</h3><p>Run under the ring and catch it, or press Space while it's in the air for a fair catch: nobody may hit you, and your drive starts there. Let it drop and it bounces: stay away and their cover team downs it, or scoop it up and risk a muff.</p></div>
+      <div><h3>Kickoffs</h3><p>2025 NFL rules: nobody but the kicker and the returners moves until the ball is caught or lands. Into the end zone: touchback at the 35. Out of bounds or short of the 20: ball at the 40. Behind late? Press O (or Onside) for an onside kick.</p></div>`],
+    rules: ['Clock and rules', `<div><h3>The clock</h3><p>NFL rules, scaled to your quarter length. Incomplete passes, scores, changes of possession, timeouts and the two-minute warning stop it until the snap. Out of bounds does too, but only in the last 2:00 of the first half and the last 5:00 of the second. First downs don't stop it. An amber clock is stopped.</p></div>
+      <div><h3>Overtime</h3><p>Both teams get the ball once, then the next score wins.</p></div>
+      <div><h3>Injuries</h3><p>A hard hit can knock a player out. The best healthy reserve at his position comes in, or a 1½-star fill-in. In a career he misses games too.</p></div>
+      <div><h3>Career</h3><p>Wins earn booster points for upgrades. Sign free agents under the salary cap, draft rookies, trade players and picks. Make the playoffs, then win four games to lift the Iron Bull.</p></div>`],
+    touch: ['Phones and tablets', `<div><h3>Throwing</h3><p>Tap the field to snap. Press a receiver and let go to throw. Tap the running back in the blue circle to hand off.</p></div>
+      <div><h3>Running</h3><p>The joystick at the bottom left moves your player. Move the quarterback past the line to run with him. The buttons: <b>Move</b> (a juke or a spin), <b>Sprint</b>, <b>Dive</b>. On a punt in the air, Dive becomes <b>Fair catch</b>.</p></div>
+      <div><h3>Before the snap</h3><p>Audible and Timeout buttons on the right. Tap the timeouts under the score during a play to stop the clock when it ends.</p></div>`],
+  };
+  const tabs = Object.keys(S).map(k => `<button data-h="${k}" aria-pressed="${k === sec}">${S[k][0]}</button>`).join('');
+  openPanel(`<div class="howto wide"><button class="back">Main menu</button><div class="box"><h2>How to play</h2><div class="tabs htabs">${tabs}</div><div class="hsec">${S[sec][1]}</div></div></div>`);
+  panel.querySelectorAll('[data-h]').forEach(b => b.addEventListener('click', () => howTo(b.dataset.h)));
 }
 function quickGame() {
   const home = pick(TEAMS), away = pick(TEAMS.filter(t => t !== home));
@@ -4388,14 +4551,14 @@ function hub(tab = 'office', sub) {
         <div class="right"><button class="mini" data-updef ${top || career.credits < cost ? 'disabled' : ''}>${top ? 'Max' : '+½★ · ' + cc(cost)}</button></div></div>`; })()}</div>`;
   } else if (tab === 'defense') {
     const u = career.roster.DEF, now = defenseRating();
-    body = `${note}${capLine}<p class="muted">Unit rating <span class="stars">${starStr(u.stars)}</span>: the average of your eleven defenders. It decides how often their drives stall and how often you force a turnover.${now !== u.stars ? ` With injuries it plays at <span class="stars">${starStr(now)}</span> right now.` : ''}</p>${DEF_SLOTS.map(s => `<div class="sect">${esc(s.label)}s</div><div class="list">${career.defense.filter(p => p.k === s.k).map(p => `<div class="row" data-card="d:${career.defense.indexOf(p)}"><div class="who"><span class="pos">${s.k}</span><div><div class="t">#${p.num} ${esc(p.name)}<span class="age">${p.age}</span>${injTag(p)}</div><div class="s">${esc(s.label)} · ${money(p.sal)} a season</div></div></div>
-        <div class="right"><span class="age">Sprint ${sprintSecs({ role: s.k, stars: p.stars }, career.cond || 0).toFixed(1)} s</span><span class="stars">${starStr(p.stars)}</span></div></div>`).join('')}</div>`).join('')}${reserves('def')}`;
+    body = `${note}${capLine}<p class="muted">Unit rating <span class="stars">${starStr(u.stars)}</span>: the average of your eleven defenders. It decides how often their drives stall and how often you force a turnover.${now !== u.stars ? ` With injuries it plays at <span class="stars">${starStr(now)}</span> right now.` : ''}</p><div class="sect">Starting eleven</div><div class="list">${DEF_SLOTS.map(s => career.defense.filter(p => p.k === s.k).map(p => `<div class="row" data-card="d:${career.defense.indexOf(p)}"><div class="who"><span class="pos">${s.k}</span><div><div class="t">#${p.num} ${esc(p.name)}<span class="age">${p.age}</span>${injTag(p)}</div><div class="s">${esc(s.label)} · ${money(p.sal)} a season</div></div></div>
+        <div class="right"><span class="age">Sprint ${sprintSecs({ role: s.k, stars: p.stars }, career.cond || 0).toFixed(1)} s</span><span class="stars">${starStr(p.stars)}</span></div></div>`).join('')).join('')}</div>${reserves('def')}`;
   } else if (tab === 'offense') {
     body = `${note}${capLine}<div class="list">${SLOTS.filter(s => s.k !== 'DEF').map(s => { const p = career.roster[s.k], unit = s.k === 'OL', spr = `Sprint ${sprintSecs({ role: s.k, stars: p.stars }, career.cond || 0).toFixed(1)} s`;
       return `<div class="row" data-card="o:${s.k}"><div class="who"><span class="pos">${short[s.k]}</span><div><div class="t">${unit ? esc(s.label) : `#${p.num} ${esc(p.name)}`}${unit ? '' : `<span class="age">${p.age ? p.age : ''}</span>`}${injTag(p)}</div><div class="s">${unit ? esc(s.what) : `${esc(s.label)} · ${esc(s.what)}`} · ${money(p.sal)} a season</div></div></div>
         <div class="right"><span class="age">${spr}</span><span class="stars">${starStr(p.stars)}</span></div></div>`; }).join('')}</div>${reserves('off')}`;
   } else if (tab === 'fa') {
-    body = `${note}${capLine}<p class="muted">Free agents are paid from your salary cap, not booster points. Sign one to start (the player he replaces is released and his salary comes off your cap) or to your reserves. New free agents arrive every week.</p><div class="list">${career.fa.slice().sort((a, b) => b.stars - a.stars).map(f => {
+    body = `${note}${capLine}<p class="muted">Free agents are paid from your salary cap, not booster points. Sign one to start (the player he replaces is released and his salary comes off your cap) or to your reserves. New free agents arrive every week.</p><div class="list pgmain">${career.fa.slice().sort((a, b) => b.stars - a.stars).map(f => {
       const targets = isDefPos(f.pos) ? career.defense.map((p, i) => ({ p, key: 'd' + i })).filter(o => o.p.k === f.pos) : SLOTS.filter(s => posOfSlot(s.k) === f.pos).map(s => ({ p: career.roster[s.k], key: s.k }));
       const benchOk = capSpace() >= f.sal && career.reserves.length < MAX_RES;
       return `<div class="row fa" data-card="f:${f.id}"><div class="who"><span class="pos">${f.pos}</span><div><div class="t">#${f.num} ${esc(f.name)}<span class="age">${f.age}</span></div><div class="s">${esc(POS_LABEL[f.pos])} · ${money(f.sal)} a season</div></div></div>
@@ -4404,14 +4567,13 @@ function hub(tab = 'office', sub) {
     const d = career.draft, over = draftOver(), sl = over ? null : slotAt(d.n), myTurn = !over && sl.owner === me.id, sal = over ? 0 : rookieSal(d.n);
     const myPicks = career.picks.filter(p => p.season === d.season && p.owner === me.id).map(p => ({ p, n: (p.round - 1) * 32 + roundOrder(d, p.round).indexOf(p.from) })).filter(x => x.n >= d.n).sort((a, b) => a.n - b.n);
     const canTake = myTurn && capSpace() >= sal && career.reserves.length < MAX_RES;
-    const recent = d.log.slice(-10).reverse().map(x => `<div class="res"><i class="${x.team === me.id ? 'w' : 't'}">${Math.floor(x.n / 32) + 1}.${x.n % 32 + 1}</i><span>${esc(teamById(x.team).name)}${x.via ? ` (from the ${esc(teamById(x.via).name)})` : ''}: ${x.p ? `${x.p.pos} ${esc(x.p.name)}, ${esc(x.p.college)} <span class="stars">${starStr(x.p.stars)}</span>${x.n === 223 ? ' · Mr. Irrelevant, the last pick' : ''}` : 'passed'}</span></div>`).join('');
+    const recent = d.log.slice(-3).reverse().map(x => `<div class="res"><i class="${x.team === me.id ? 'w' : 't'}">${Math.floor(x.n / 32) + 1}.${x.n % 32 + 1}</i><span>${esc(teamById(x.team).name)}${x.via ? ` (from the ${esc(teamById(x.via).name)})` : ''}: ${x.p ? `${x.p.pos} ${esc(x.p.name)}, ${esc(x.p.college)} <span class="stars">${starStr(x.p.stars)}</span>${x.n === 223 ? ' · Mr. Irrelevant, the last pick' : ''}` : 'passed'}</span></div>`).join('');
     const head = over ? `<p class="muted">The season ${d.season} draft is over.${d.mine.length ? ` You drafted ${d.mine.map(esc).join(', ')}.` : ''} Rookies are in your reserves: start them from the Offense and Defense tabs.</p><button class="mini" id="hStart2">Start season ${career.season}</button>`
       : `<p class="muted"><b>Round ${sl.round}, pick ${sl.inRound}</b> (No. ${sl.overall} overall)${sl.from !== sl.owner ? `, from the ${esc(teamById(sl.from).name)}` : ''}. ${myTurn ? `<b>You're on the clock.</b> This pick signs a four-year rookie deal for ${money(sal)} a season${sl.round === 1 ? ', with a fifth-year option' : ''}.` : `The ${esc(teamById(sl.owner).name)} are on the clock.`} Reserves: ${career.reserves.length} of ${MAX_RES}.</p>
-        <div class="swap" style="justify-content:flex-start;margin-bottom:8px">${myTurn ? `<button class="mini" id="hAuto">Let your scouts pick</button><button class="mini ghost" id="hPass">Pass</button>` : ''}<button class="mini ghost" id="hAutoAll">Auto-draft the rest</button></div>
-        <p class="muted">Your picks to come: ${myPicks.length ? myPicks.map(x => `round ${x.p.round}, No. ${x.n + 1}`).join(' · ') : 'none. Trade for one on the Trades tab'}.${myTurn && !canTake ? (capSpace() < sal ? ' You need more cap space to sign this pick: trade it, or pass.' : ' Your reserves are full: release someone, or pass.') : ''}</p>`;
-    const board = over ? '' : `<div class="sect">Big board · best available</div><div class="list">${d.pool.slice(0, 30).map((p, i) => `<div class="row" data-card="p:${p.id}"><div class="who"><span class="pos">${p.pos}</span><div><div class="t">${esc(p.name)}<span class="age">${p.age}</span></div><div class="s">${esc(p.college)} · 40 yd ${p.forty.toFixed(2)} s · ${p.proj ? `projected round ${p.proj}` : 'projected undrafted'}</div></div></div>
-          <div class="right"><span class="stars">${starStr(p.stars)}</span><button class="mini" data-draft="${p.id}" ${canTake ? '' : 'disabled'}>Draft</button></div></div>`).join('')}</div>`;
-    body = `${note}${capLine}<p class="muted">Seven rounds, NFL rules: worst record picks first, the playoff teams in the order they went out, the champion last; ties go to the weaker schedule, and tied teams take turns from round to round. Rookies sign four-year deals.</p>${head}${board}${recent ? `<div class="sect">Latest picks</div><div class="results">${recent}</div>` : ''}`;
+        <div class="draftinfo"><div class="swap" style="justify-content:flex-start">${myTurn ? `<button class="mini" id="hAuto">Let your scouts pick</button><button class="mini ghost" id="hPass">Pass</button>` : ''}<button class="mini ghost" id="hAutoAll">Auto-draft the rest</button></div>
+        <span class="muted" style="font-size:13px">Your picks to come: ${myPicks.length ? myPicks.map(x => `round ${x.p.round}, No. ${x.n + 1}`).join(' · ') : 'none. Trade for one on the Trades tab'}.${myTurn && !canTake ? (capSpace() < sal ? ' You need more cap space to sign this pick: trade it, or pass.' : ' Your reserves are full: release someone, or pass.') : ''}</span></div>`;
+    const board = over ? '' : `<div class="sect">Big board · best available · click a player for his card</div><div class="board pgmain">${d.pool.slice(0, 40).map(p => `<div class="pk" data-card="p:${p.id}"><div class="top"><span class="pos">${p.pos}</span><b>${esc(p.name)}</b><span class="age">${p.age}</span></div><span class="s">${esc(p.college)} · 40 yd ${p.forty.toFixed(2)} · ${p.proj ? `proj. rd ${p.proj}` : 'undrafted'}</span><div class="bot"><span class="stars">${starStr(p.stars)}</span><button class="mini" data-draft="${p.id}" ${canTake ? '' : 'disabled'}>Draft</button></div></div>`).join('')}</div>`;
+    body = `${note}${capLine}${head}${board}${recent ? `<div class="sect">Latest picks</div><div class="results two">${recent}</div>` : ''}`;
   } else if (tab === 'trades') {
     const others = TEAMS.filter(t => t.id !== me.id).sort((a, b) => (a.city + a.name).localeCompare(b.city + b.name));
     if (!trade.team || trade.team === me.id || !career.teams[trade.team]) trade = { team: others[0].id, give: new Set(), get: new Set() };
@@ -4444,7 +4606,7 @@ function hub(tab = 'office', sub) {
         picture = `<div class="sect">${CONF_NAMES[cf]} playoffs</div><div class="list">${list.map(id => { const out = pl.elim.includes(id), champ = pl.champ === id;
           return `<div class="row${id === me.id ? ' minerow' : ''}"><div class="t">${pl.seedOf[id]}. ${esc(teamById(id).city)} ${esc(teamById(id).name)}</div><div class="s">${champ ? 'Champions' : out ? 'Out' : pl.champs.includes(id) ? 'Conference champions' : 'Still alive'}</div></div>`; }).join('')}</div>`;
       } else picture = `<div class="sect">Playoff picture: if the season ended today</div><div class="list">${seeds.map((id, i) => `<div class="row${id === me.id ? ' minerow' : ''}"><div class="t">${i + 1}. ${esc(teamById(id).city)} ${esc(teamById(id).name)}</div><div class="s">${recStr(recOf(id))} · ${i < 4 ? 'division leader' : 'wild card'}${i === 0 ? ' · bye' : ''}</div></div>`).join('')}</div>`;
-      body = `<div class="tabs seg">${segs}</div><p class="muted">Each conference sends seven teams to the playoffs: its four division winners, then the three best records left as wild cards. The No. 1 seed skips the first round.</p>${[0, 1, 2, 3].map(divTable).join('')}${picture}`;
+      body = `<div class="tabs seg">${segs}</div><p class="muted">Each conference sends seven teams to the playoffs: its four division winners, then the three best records left as wild cards. The No. 1 seed skips the first round.</p><div class="standwrap pgable">${[0, 1, 2, 3].map(dv => `<div>${divTable(dv)}</div>`).join('')}</div>${picture}`;
     }
   }
   const results = career.log.slice(-4).reverse().map(t => { const r = (t.match(/^[WLT]/) || ['T'])[0]; return `<div class="res"><i class="${r.toLowerCase()}">${r}</i><span>${esc(t.replace(/^[WLT]\s*/, ''))}</span></div>`; }).join('');
@@ -4687,22 +4849,21 @@ function trophySvg() { // the Iron Bull: a silver bull's head with long horns on
 const TIPS = [
   ['Press on a receiver and drag to lock on, then let go to throw. The game slows a little while you aim.', 'Touch a receiver to lock on, then let go to throw. The game slows a little while you aim.'],
   ['Hold Shift to sprint. Every player has his own sprint bar, and it fills up again every play.', 'Hold the Sprint button to sprint. Every player has his own sprint bar, and it fills up again every play.'],
-  ['With the ball: Q or E to juke, F to spin, and Space to dive for two more yards.', 'With the ball, use the Juke, Spin and Dive buttons to shake tacklers and dive for two more yards.'],
+  ['With the ball, E makes a move for you: a juke, or a spin when a tackler is right in front. Space dives for two more yards.', 'With the ball, the Move button makes a juke or a spin for you, and Dive stretches for two more yards.'],
   ['Press C to audible: your offense shifts into a new formation with new routes. You get three a game.', 'Tap Audible before the snap: your offense shifts into a new formation with new routes. You get three a game.'],
   ['Call a timeout during a play (T, or click the timeouts under the score) and the clock stops the moment the play ends. Two a half.', 'Tap the timeouts under the score during a play and the clock stops the moment the play ends. Two a half.'],
   ['While you aim, the half circle on the grass shows how far your quarterback can throw. Aim past it and the ball dies short.'],
   ['Watch the diamonds over your receivers: green is open, yellow is tight, red is covered.'],
-  ['B switches on a bullet pass: faster and flatter, but it doesn\'t carry as far and is harder to catch.', 'Put a second finger on the field for a bullet pass: faster and flatter, but it doesn\'t carry as far and is harder to catch.'],
-  ['Pull back behind your quarterback and let go (or press G) to tuck it and run.', 'Pull back behind your quarterback and let go to tuck it and run.'],
-  ['Press R for a quick pass to the running back, or click him (the blue circle) to hand it off.', 'Tap the running back in the blue circle to hand it off.'],
-  ['Before the throw, the arrow keys steer one receiver off his route to get open. Tab switches receivers.', 'Look left and right by dragging your aim to the edge of the screen.'],
+  ['Want your quarterback to run? Just move him past the line of scrimmage. Your blockers turn and clear the way.', 'Want your quarterback to run? Move him past the line of scrimmage with the joystick. Your blockers turn and clear the way.'],
+  ['Press R for a quick pass to the running back while he\'s behind the line, or click him (the blue circle) to hand it off.', 'Tap the running back in the blue circle to hand it off.'],
+  ['On a punt, the kicking team can\'t take the ball. If it bounces untouched, they can only down it. They get it only if your returner fumbles or muffs it.'],
   ['With the ball in the air you control the receiver: run him under it, and press Space for a diving catch.', 'With the ball in the air you control the receiver: steer him under it with the joystick.'],
   ['On fourth down you can punt from anywhere. Past midfield, a soft punt aimed at a corner pins them deep.'],
   ['After your punt you take over the punter: run him down the field and make the tackle yourself.'],
-  ['A punt that hits the ground is still a live ball. Let it bounce and their cover team downs it, or scoop it up and risk a muff.'],
+  ['A punt that hits the ground bounces and rolls. Let it go and their cover team can only down it, or scoop it up and risk a muff.'],
   ['On kickoffs nobody but the kicker and the returners moves until the ball lands or is caught, just like the NFL\'s rule.'],
   ['Behind in the game? Press O when you kick off for an onside kick.', 'Behind in the game? Tap the Onside button when you kick off.'],
-  ['Press F while their punt is in the air to call a fair catch: nobody may hit you, and your drive starts there.', 'Tap Fair catch while their punt is in the air: nobody may hit you, and your drive starts there.'],
+  ['Press Space while their punt is in the air to call a fair catch: nobody may hit you, and your drive starts there.', 'Tap Fair catch while their punt is in the air: nobody may hit you, and your drive starts there.'],
   ['Caught a kickoff in your own end zone? Stay put for a moment and it\'s a touchback at the 35.'],
   ['Field goals: stop the power bar, then stop the swinging arrow between the posts. Watch the wind.'],
   ['Your three star players (★) have surer hands, a bigger catch radius and sharper cuts. Look for them.'],
@@ -4710,7 +4871,7 @@ const TIPS = [
   ['In a career, wins earn booster points. Spend them on upgrades in the front office.'],
   ['Every career season starts with a seven-round draft, and you can trade players or picks until the trade deadline.'],
   ['The salary cap is separate from booster points: keep your payroll under it when you sign free agents.'],
-  ['The Iron Bull tournament is a knockout: one loss and you\'re out. Win every round to lift the trophy.'],
+  ['Make the playoffs in your career, then win four straight to lift the Iron Bull.'],
   ['Injured players miss games in a career, and the best healthy reserve steps in. Keep some depth on the bench.'],
   ['Hard mode: defenders contain the edges and spy your quarterback. Easy mode gives you more room to run.'],
 ];
@@ -4734,7 +4895,7 @@ $('#tipNext').addEventListener('click', () => { startTips(); });
 // Accounts are run by Supabase: it checks the email and password (we never see or keep the password) and stores one row
 // per player with a copy of the saves. Row-level security lets each player read and write only his own row. Until the
 // project's address and public key are filled in below, the Log in button stays hidden and the game saves in this browser only.
-const SUPA = { url: '', key: '' };
+const SUPA = { url: 'https://pkcbuhvymiviqdrhzdpu.supabase.co', key: 'sb_publishable_z95jYFT7ZZWnmKNbzGeovg_WPpe-BWS' }; // the gridiron-drive-3d project; a publishable key is safe in a web page (row-level security guards the data)
 const SYNC_KEYS = ['gd3d-career', 'gd3d-tourney', 'gd3d-tourney-wins', 'gd3d-settings'];
 const acct = { sb: null, user: null, busy: false, timer: null };
 function supaReady() { return !!(SUPA.url && SUPA.key); }
@@ -4890,21 +5051,21 @@ const TUT_STEPS = [
   { id: 'screen', title: 'Reading the screen', next: true, hi: ['#downBar', '#miniWrap', '#bView'],
     body: () => `In a real game the scoreboard and clock sit at the top.<br><b>Yellow bar:</b> down and distance. "1st &amp; 10" means your first of four tries to gain 10 yards.<br><b>Top left:</b> the mini map shows every player, your routes and the play list. The number next to each receiver is his quick-throw key.<br><b>Top right:</b> the camera button. ${K('Press <kbd>V</kbd>', 'Tap it')} to switch between first person and the view from behind the play.` },
   { id: 'throw', title: 'Snap and throw', wait: 'throw', slow: true,
-    body: () => K(`<b>Press</b> on the field to snap the ball and <b>keep holding</b>. <b>Drag</b> onto a receiver: a yellow ring locks on and the dots show where the ball will go. <b>Let go</b> to throw.<br><br>Or press <kbd>Space</kbd> to snap, then <kbd>1</kbd> to <kbd>5</kbd> to throw to that receiver.<br><br>Before you throw, <kbd>W A S D</kbd> moves the quarterback and the <b>arrow keys steer the receiver in the green ring</b> off his route to get open (<kbd>Tab</kbd> picks another).<br><br>Green diamonds over receivers mean open, yellow tight, red covered.`,
+    body: () => K(`<b>Press</b> on the field to snap the ball and <b>keep holding</b>. <b>Drag</b> onto a receiver: a yellow ring locks on and the dots show where the ball will go. <b>Let go</b> to throw.<br><br>Or press <kbd>Space</kbd> to snap, then <kbd>1</kbd> to <kbd>5</kbd> to throw to that receiver. <kbd>W A S D</kbd> moves the quarterback.<br><br>Green diamonds over receivers mean open, yellow tight, red covered.`,
       `<b>Press</b> on the field to snap the ball and <b>keep your finger down</b>. <b>Drag</b> onto a receiver: a yellow ring locks on and the dots show where the ball will go. <b>Lift</b> to throw.<br><br>Green diamonds over receivers mean open, yellow tight, red covered.`) },
   { id: 'catch', title: 'Go get the ball', wait: 'airEnd', slow: true,
     body: () => `The ball is in the air, and the game slows down so you can practise. <b>You now control the receiver it was thrown to</b> (yellow ring under him). The white ring on the grass is where the ball comes down.<br><br>${K('Steer him there with <kbd>W A S D</kbd> or the arrow keys. In first person the view moves just behind him so you can see the catch, and <kbd>W</kbd> runs straight at the ring. <kbd>Space</kbd> dives for it.', 'Steer him there with the joystick. The dive button stretches for it.')}<br><br>If you let go, he keeps going for the ball on his own.` },
   { id: 'yac', title: 'Run after the catch', wait: 'playEnd',
-    body: () => K(`You have it! Now run: <kbd>W A S D</kbd> or the arrows. <kbd>Q</kbd> or <kbd>E</kbd> jukes left or right, <kbd>F</kbd> spins, <kbd>Shift</kbd> sprints while the bar lasts, and <kbd>Space</kbd> dives two yards forward and ends the play.<br><br>Let go of the keys and he keeps running the way he is heading. Stiff arms happen on their own, more often for better players.`,
-      `You have it! Run with the joystick. The buttons juke left or right, spin, sprint while the bar lasts, and dive.<br><br>Let go and he keeps running the way he is heading. Stiff arms happen on their own, more often for better players.`) },
+    body: () => K(`You have it! Now run: <kbd>W A S D</kbd> or the arrows. <kbd>E</kbd> makes a move: a juke away from the nearest tackler, or a spin when he's right in front of you. <kbd>Shift</kbd> sprints while the bar lasts, and <kbd>Space</kbd> dives two yards forward and ends the play.<br><br>Let go of the keys and he keeps running the way he is heading. Stiff arms happen on their own, more often for better players.`,
+      `You have it! Run with the joystick. <b>Move</b> makes a juke or a spin for you, <b>Sprint</b> runs faster while the bar lasts, and <b>Dive</b> stretches for two more yards.<br><br>Let go and he keeps running the way he is heading. Stiff arms happen on their own, more often for better players.`) },
   { id: 'downs', title: 'Downs and the yard line', next: true,
     body: () => `After every play the banner says <b>where the ball is</b> and <b>what comes next</b>, for example "Down at your 41 · 2nd &amp; 4".<br><br>You get <b>four downs to gain 10 yards</b>. Make it and you get a fresh 1st &amp; 10. An incomplete pass costs a down and the ball stays put. Get into the end zone for a <b>touchdown</b>: 6 points, then kick the extra point or go for two.` },
   { id: 'run', title: 'Run the ball', wait: 'runEnd',
     body: () => K(`Click the <b>running back</b> (blue ring), or the <b>Hand off</b> button under the play list, to give him the ball.<br><br>The plan for the run is shown in the play list. Your linemen drive the defenders off the ball to open a hole. Get through it, then steer with <kbd>W A S D</kbd>.`,
       `Tap the <b>running back</b> (blue ring) to hand it off.<br><br>Your linemen drive the defenders off the ball to open a hole. Get through it, then steer with the joystick.`) },
   { id: 'quick', title: 'Quick throws and scrambles', wait: 'passEnd',
-    body: () => K(`More ways to throw. Before the snap, <kbd>R</kbd> runs a pass play where the ball goes to the running back as soon as he is clear. After the snap, <kbd>R</kbd> throws to him right away, <kbd>1</kbd> to <kbd>5</kbd> throw to that receiver, and <kbd>G</kbd> has the quarterback tuck it and run. Press <kbd>B</kbd> (or use the right mouse button) for a <b>bullet</b>: faster and flatter, but harder to catch. <kbd>Shift</kbd> is sprint, for the quarterback too.<br><br>Run one more pass play any way you like.`,
-      `More ways to throw. A second finger while aiming switches to a <b>bullet</b>: faster and flatter, but harder to catch. Drag back behind the quarterback and lift to have him run it himself.<br><br>Run one more pass play any way you like.`) },
+    body: () => K(`More ways to throw. <kbd>R</kbd> throws to the running back while he's still behind the line, and <kbd>1</kbd> to <kbd>5</kbd> throw to that receiver. To run with the quarterback, just move him past the line with <kbd>W A S D</kbd>: your blockers turn and clear the way.<br><br>Run one more pass play any way you like.`,
+      `To run with the quarterback, just move him past the line with the joystick: your blockers turn and clear the way.<br><br>Run one more pass play any way you like.`) },
   { id: 'fourth', title: 'Fourth down', next: true,
     body: () => `On 4th down you choose:<br>• <b>Go for it</b>: run a play. Come up short and the other team takes over right there.<br>• <b>Punt</b>: kick it away. You set the power and the aim, like a field goal.<br>• <b>Field goal</b>: 3 points, when you are in your kicker's range.<br><br>Next you'll kick one.` },
   { id: 'kick', title: 'Kick a field goal', wait: 'kick', side: 'left', setup: () => tutSpot(78, 1, () => startKick(false)),
@@ -4912,7 +5073,7 @@ const TUT_STEPS = [
   { id: 'defense', title: 'When they have the ball', next: true,
     body: () => `In a real game, the other team's drive plays out on the field with real downs listed on the ticker at the bottom. Your <b>defense rating</b> decides how it goes. ${K('Hold <kbd>Space</kbd> or click', 'Tap')} to fast-forward.<br><br>If they punt or kick off, <b>you return it</b>: get under the ball, catch it, then run it back. On a kickoff caught in the end zone, stay put for a touchback at the 35.` },
   { id: 'fair', title: 'Punt returns and fair catches', wait: 'fair', setup: () => tutPuntDrill(),
-    body: () => `The other team punts to you. ${K('Press <kbd>F</kbd>', 'Tap <b>Fair catch</b>')} while the ball is in the air: your returner waves an arm. Catch it and the play is over: nobody may hit you, and your drive starts right where you caught it.<br><br>Call it when their coverage is about to arrive. To run it back instead, just catch it and go. Kickoffs never allow a fair catch.` },
+    body: () => `The other team punts to you. ${K('Press <kbd>Space</kbd>', 'Tap <b>Fair catch</b>')} while the ball is in the air: your returner waves an arm. Catch it and the play is over: nobody may hit you, and your drive starts right where you caught it.<br><br>Call it when their coverage is about to arrive. To run it back instead, just catch it and go. Kickoffs never allow a fair catch.` },
   { id: 'tools', title: 'Before the snap', next: true,
     body: () => K(`<kbd>C</kbd> <b>Audible</b>: the offense shifts into a new formation, with new routes and a new run call, 3 a game.<br><kbd>T</kbd> <b>Timeout</b>, 2 each half: stops the clock. Call one during a play and the clock stops when the play ends.<br><kbd>V</kbd> camera.<br><br>The clock follows NFL rules: incompletions, scores, turnovers, timeouts and the two-minute warning stop it until the snap; out of bounds does too, but only late in each half. Overtime gives both teams the ball, then the next score wins.`,
       `<b>Audible</b>: the offense shifts into a new formation, with new routes and a new run call, 3 a game.<br><b>Timeout</b>, 2 each half: stops the clock. Tap the timeouts under the score during a play and the clock stops when the play ends.<br><br>Incompletions, scores, turnovers, timeouts and the two-minute warning stop the clock until the snap; out of bounds does too, but only late in each half. Overtime gives both teams the ball, then the next score wins.`) },
@@ -4937,8 +5098,9 @@ function tutPuntDrill() { // a practice punt: just their punter and your returne
     p.benched = !keep; p.root.visible = keep; if (!keep) p.pos.set(0, 0, 900);
   }
 }
-function startTutorial() {
+function startTutorial(forced) {
   const home = TEAMS[0], away = TEAMS[1];
+  tut.forced = forced === true; // the first time anyone opens the game, the tutorial comes first and can't be skipped
   tut.on = true; tut.i = 0; tut.note = ''; tut.caught = false; document.body.classList.add('tutMode');
   startGame({ home, away, roster: newRoster(3.6), oppR: { off: 2.6, def: 2.6 }, label: 'Practice', tutorial: true,
     onEnd: () => endTutorial() });
@@ -4966,7 +5128,8 @@ function tutRender() {
   const el = $('#tut'), s = TUT_STEPS[tut.i];
   if (!tut.on) { el.classList.add('hidden'); return; }
   el.classList.remove('hidden'); el.classList.toggle('left', s.side === 'left');
-  el.innerHTML = `<div class="tutTop"><span>Tutorial · step ${tut.i + 1} of ${TUT_STEPS.length}</span><button class="tutX" data-a="skip">Skip</button></div>
+  if (s.end) store.save('gd3d-tutdone', 1); // finished: it won't start on its own again
+  el.innerHTML = `<div class="tutTop"><span>Tutorial · step ${tut.i + 1} of ${TUT_STEPS.length}</span>${tut.forced && !s.end ? '<span class="tutReq">Finish this once to unlock the game</span>' : '<button class="tutX" data-a="skip">Skip</button>'}</div>
     <h3>${esc(s.title)}</h3><div class="tutBody">${s.body()}</div>${tut.note ? `<p class="tutNote">${esc(tut.note)}</p>` : ''}
     <div class="tutBtns">${tut.i > 0 ? '<button data-a="back">Back</button>' : ''}${s.next ? '<button class="pri" data-a="next">Next</button>' : ''}${s.end ? '<button class="pri" data-a="quick">Play a quick game</button><button data-a="menu">Main menu</button>' : ''}${s.wait ? '<span class="tutWait">Waiting for you to try it…</span>' : ''}</div>`;
   tutHighlight(s.hi || []);
@@ -4994,7 +5157,7 @@ function tutEvent(ev, data) {
   if (s.id === 'quick' && ev === 'playEnd' && data && data.kind === 'pass') return tutGo(tut.i + 1);
   if (s.id === 'fair' && ev === 'playEnd' && data && data.kind === 'return') {
     if (data.res === 'fair') return tutGo(tut.i + 1);
-    tut.note = data.res === 'downed' ? 'It landed before you got there. Here comes another one.' : 'That was a return, not a fair catch. Press F while the ball is in the air. Here comes another one.';
+    tut.note = data.res === 'downed' ? 'It landed before you got there. Here comes another one.' : 'That was a return, not a fair catch. Press Space (or tap Fair catch) while the ball is in the air. Here comes another one.';
     tutRender(); return later(1.4, () => { if (tut.on && TUT_STEPS[tut.i].id === 'fair' && (mode === 'presnap' || mode === 'wait')) tutPuntDrill(); });
   }
   if (s.id === 'kick' && ev === 'kick') { tut.note = data ? 'Good! In a game that is three points.' : 'No good. That happens: power near the top, arrow in the middle.'; return later(1.2, () => tutGo(tut.i + 1)); }
@@ -5018,7 +5181,13 @@ function tutAfterPlay(r, spot) {
   }
   tutEvent('playEnd', { kind, res: r.kind });
 }
-$('#mTut').addEventListener('click', startTutorial);
+$('#mTut').addEventListener('click', () => startTutorial(false));
+// first visit in this browser: straight into the tutorial (players who already have a saved game are left alone)
+// (automated test browsers skip this unless a test asks for it)
+if (!store.load('gd3d-tutdone') && (!navigator.webdriver || window.__gdForceTut)) {
+  if (store.load('gd3d-career')) store.save('gd3d-tutdone', 1);
+  else setTimeout(() => { if (mode === 'menu' && !tut.on) startTutorial(true); }, 400);
+}
 window.__gd.tutGo = i => tutGo(i); // test hook
 window.__gd.kickoffTo = (r, f) => kickoffTo(r, f); window.__gd.snap = t => snap(t); // test hooks
 window.__gd.punt = () => punt(); window.__gd.puntReturn = y => startPuntReturn(y);
