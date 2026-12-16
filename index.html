@@ -29,7 +29,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 </style>
 </head>
 <body>
-<div id="ver" aria-label="Version">v1.39</div>
+<div id="ver" aria-label="Version">v1.40</div>
 <style>
 #stage{position:fixed;inset:0}#stage canvas{display:block;width:100%;height:100%}
 #hud{position:fixed;top:10px;left:50%;transform:translateX(-50%);width:max-content;max-width:98vw;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;z-index:5}
@@ -40,6 +40,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 .tm.hasball .ab::after{content:" \25C0";color:var(--yel);font-size:14px}
 .mid{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 16px;background:rgba(255,255,255,.06);border-inline:1px solid var(--line)}
 #hClock{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}#hQtr{font-size:14px;color:var(--quiet)}
+#hPC{font-variant-numeric:tabular-nums}#hPC.low{color:#b00000}
 #downBar{display:flex;gap:14px;background:var(--yel);color:#141414;padding:3px 14px;border-radius:8px;font-size:18px;font-weight:800}
 #downBar span{white-space:nowrap}
 #hTO{pointer-events:auto;cursor:pointer;border-radius:6px;padding:0 5px;margin:0 -5px;background:rgba(0,0,0,.07)}#hTO:hover{background:rgba(0,0,0,.16)}
@@ -163,7 +164,7 @@ body.tutMode #hint,body.tutMode #board,body.tutMode #hTO,body.tutMode #presnap{d
     <div class="mid"><div id="hClock">2:00</div><div id="hQtr">1st</div></div>
     <div class="tm" id="tmB"><span class="pts">0</span><span class="ab">OPP</span><span class="chip"></span></div>
   </div>
-  <div id="downBar"><span id="hDown">1st &amp; 10</span><span id="hBall">Own 25</span><span id="hTO">TO 2</span></div>
+  <div id="downBar"><span id="hDown">1st &amp; 10</span><span id="hBall">Own 25</span><span id="hTO">TO 2</span><span id="hPC" class="hidden">Play clock :25</span></div>
 </div>
 <div id="banner"><b></b><small></small></div>
 <div id="tut" class="hidden" role="dialog" aria-label="Tutorial"></div>
@@ -2208,7 +2209,7 @@ function maybeInjury(r) {
   G.injNote = `${was} is hurt and out for the game${G.career ? ` (${weeks} week${weeks === 1 ? '' : 's'})` : ''}. #${sub.num} ${sub.name} (${starStr(sub.stars)}) comes in.`;
 }
 function nextSnap() {
-  mode = 'presnap'; setFormation(); G.sprintP = O.QB; G.sprintOn = false;
+  mode = 'presnap'; setFormation(); G.sprintP = O.QB; G.sprintOn = false; G.playClock = PLAY_CLOCK; clearFlag();
   if (G.toPending) { G.toPending = false; if (G.clockRun && !G.pat && G.toLeft > 0) useTimeout(true); else later(0.3, () => flash('The clock had already stopped: timeout saved')); }
   if (G.injNote) { const n = G.injNote; G.injNote = null; later(0.25, () => banner('Injury', n, 3200)); } G.presnapRun = 0; G.presnapAt = performance.now(); fpYaw = 0; ui.setPhase(); updateHUD();
   if (G.down === 4 && !G.pat && !G.tut) fourthDown();
@@ -2247,6 +2248,7 @@ function stepClock(dt) { // returns true when the two-minute warning is reached
 function tickClock(dt) { if (stepClock(dt)) G.twoMinPending = true; } // during a play: the warning comes when the play is over
 function twoMinuteWarning() { G.clockRun = false; G.twoMinPending = false; banner('Two-minute warning', 'The clock stops until the snap'); updateHUD(); }
 function updatePresnap(dt) {
+  if (!G.tut && G.playClock !== undefined && !ui.modalOpen) { G.playClock -= dt; if (G.playClock <= 0) { G.playClock = 0; return preSnapFoul('delay'); } }
   for (const p of allPlayers()) {
     const to = p.shiftTo;
     if (!to) { move(p, 0, 0, 10, dt); continue; }
@@ -3305,6 +3307,70 @@ function huddle(x) {
   if (kicker) kicker.root.visible = false;
 }
 
+// ---------- the referee and pre-snap fouls ----------
+// He stands behind the offense, trails the play, and throws a yellow flag for a foul. Every pre-snap foul costs 5 yards
+// (NFL: false start, delay of game, offside and encroachment are all 5-yard fouls), or half the distance to the goal
+// when 5 yards would be more than half. The down is replayed and the play clock starts again from 25.
+const PLAY_CLOCK = 25;
+let ref = null, flagObj = null, flagFly = null;
+const STRIPES = (() => { const cv = mkCanvas(64, 64), c = cv.getContext('2d'); for (let i = 0; i < 8; i++) { c.fillStyle = i % 2 ? '#141414' : '#f4f4f4'; c.fillRect(i * 8, 0, 8, 64); } const t = tex(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 1); return new THREE.MeshStandardMaterial({ map: t, roughness: 0.8 }); })();
+function makeRef() {
+  if (ref) return ref;
+  ref = new Player({ c1: '#161616', c2: '#f2f2f2', id: 'REF', city: '', name: 'Officials' }, 'REF', 'R', 0, 3, 'Referee');
+  const white = mat('#eeeee8', 0.75);
+  ref.root.traverse(o => { if (o.isMesh && o.material === white) o.material = STRIPES; });
+  ref.numMeshes.forEach(m => { m.visible = false; });
+  const [hel, stripe, , mask] = ref.j.head.children; // a white cap, no helmet
+  hel.material = mat('#f6f6f6', 0.5); hel.scale.set(1.0, 0.55, 0.9); hel.position.y = 0.06; stripe.visible = false; if (mask) mask.visible = false;
+  ref.spd = 6.4; ref.root.visible = false; ref.setMode('idle');
+  flagObj = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.5), new THREE.MeshStandardMaterial({ color: 0xffd23f, emissive: 0x332600, side: THREE.DoubleSide, roughness: 0.7 }));
+  flagObj.visible = false; scene.add(flagObj);
+  return ref;
+}
+const refOn = () => !!G && !G.tut && (mode === 'presnap' || (!!flagFly && mode === 'wait') || ((mode === 'live' || mode === 'dead' || mode === 'wait') && play && play.kind !== 'return' && !play.special));
+function updateRef(dt) {
+  if (!ref) makeRef();
+  const on = refOn(); ref.root.visible = on; if (!on) { if (flagObj) flagObj.visible = !!flagFly && mode === 'wait'; return; }
+  const losX = yardToX(G.los), side = G.ballZ > 0 ? -1 : 1;
+  let tx = losX - 8.5, tz = clamp(G.ballZ + side * 5, -HALF_W + 2, HALF_W - 2), spd = 3;
+  if (mode === 'live' && play) { const b = ball.position; tx = Math.min(b.x - 9, Math.max(tx, b.x - 14)); tz = clamp(b.z * 0.6 + side * 4, -HALF_W + 1, HALF_W - 1); spd = ref.spd; }
+  if (mode === 'presnap' && hdist(ref.pos, { x: tx, z: tz }) > 25) { ref.place(tx, tz, 0); } // a new series somewhere else: he's already there
+  if (!ref.throwT) steer(ref, tx, tz, spd, 10, dt); else { ref.throwT -= dt; move(ref, 0, 0, 12, dt); if (ref.throwT <= 0) { ref.throwT = 0; ref.setMode('idle'); } }
+  ref.pos.x += ref.vel.x * dt; ref.pos.z += ref.vel.z * dt;
+  const v = Math.hypot(ref.vel.x, ref.vel.z);
+  if (!ref.throwT) { ref.setMode(v > 0.6 ? 'run' : 'idle'); ref.yaw = v > 0.6 ? angLerp(ref.yaw, Math.atan2(-ref.vel.z, ref.vel.x), damp(8, dt)) : angLerp(ref.yaw, Math.atan2(-(G.ballZ - ref.pos.z), losX - ref.pos.x), damp(4, dt)); }
+  animate(ref, dt);
+  if (flagFly) { // the flag in the air, then lying on the grass
+    flagFly.t += dt; const u = clamp(flagFly.t / 0.75, 0, 1);
+    flagObj.position.set(lerp(flagFly.from.x, flagFly.to.x, u), lerp(flagFly.from.y, 0.04, u) + 3.2 * u * (1 - u), lerp(flagFly.from.z, flagFly.to.z, u));
+    if (u < 1) flagObj.rotation.set(flagFly.t * 9, flagFly.t * 6, 0); else flagObj.rotation.set(-Math.PI / 2, 0, flagFly.spin);
+  }
+}
+function throwFlag(x, z) {
+  makeRef(); ref.root.visible = true; ref.setMode('throw'); ref.anim.t = 0.2; ref.throwT = 0.6;
+  ref.yaw = Math.atan2(-(z - ref.pos.z), x - ref.pos.x);
+  flagFly = { from: ref.handWorld(new V3()), to: new V3(x, 0.04, z), t: 0, spin: rnd(0, 6) }; flagObj.visible = true;
+}
+function clearFlag() { flagFly = null; if (flagObj) flagObj.visible = false; }
+// a pre-snap foul. kind: 'falsestart' (the offense moved early), 'delay' (the play clock ran out), 'offside' (a defender crossed the line)
+function preSnapFoul(kind) {
+  if (mode !== 'presnap' || !G || G.tut || ui.modalOpen) return;
+  mode = 'wait'; aiming = null; hideAim();
+  const onOffense = kind !== 'offside', name = { falsestart: 'False start', delay: 'Delay of game', offside: 'Offside' }[kind];
+  const toGoal = onOffense ? G.los : 100 - G.los, yds = Math.max(1, Math.min(5, Math.floor(toGoal / 2))), half = yds < 5;
+  const x0 = yardToX(G.los); throwFlag(onOffense ? x0 - 0.8 : x0 + 0.8, G.ballZ + rnd(-1.5, 1.5));
+  for (const p of allPlayers()) { p.vel.set(0, 0, 0); if (p.anim.mode === 'run') p.setMode('idle'); }
+  flash('Flag!'); ui.setPhase();
+  later(1.1, () => {
+    if (onOffense) G.los = Math.max(1, G.los - yds); else G.los = Math.min(99, G.los + yds);
+    let first = '';
+    if (!onOffense && G.los >= G.firstLine && !G.pat) { G.down = 1; G.firstLine = Math.min(G.los + 10, 100); first = ' · first down'; }
+    const who = G.dlive ? (onOffense ? 'on them' : 'on you') : (onOffense ? 'on you' : 'on them');
+    banner(`${name}`, `${onOffense ? 'Offense' : 'Defense'} (${who}) · ${yds} yard${yds === 1 ? '' : 's'}${half ? ', half the distance' : ''}${first || ` · replay ${G.pat ? 'the try' : ordinal(G.down) + ' down'}`}`, 2200);
+    later(1.6, () => { clearFlag(); nextSnap(); });
+  });
+}
+
 // ---------- timeouts and audibles ----------
 // Two a half. Before the snap a timeout stops the clock right away. Call one during a play and it's saved for the moment
 // the play ends, so the clock stops at the whistle and doesn't run while you line up again.
@@ -3648,6 +3714,7 @@ function updateHUD() {
     setText('hBall', G.los === 50 ? 'Ball on 50' : G.los < 50 ? `Own ${G.los}` : `Opp ${100 - G.los}`);
   } else { setText('hDown', `${G.away.name} ball`); const y = Math.round(G.simBallYard ?? 25); setText('hBall', y === 50 ? 'On 50' : y < 50 ? `Their ${y}` : `Your ${100 - y}`); }
   setText('hTO', `TO ${'●'.repeat(G.toLeft)}${'○'.repeat(Math.max(0, G.toMax - G.toLeft))}${G.toPending ? ' · called' : ''}`);
+  { const pcOn = mode === 'presnap' && !G.tut && G.playClock !== undefined, pc = $('#hPC'); pc.classList.toggle('hidden', !pcOn); if (pcOn) { setText('hPC', `Play clock :${String(Math.ceil(G.playClock)).padStart(2, '0')}`); pc.classList.toggle('low', G.playClock <= 5); } }
   const sp = G.sprintP || O.QB; if (sp) { $('#mSpr').style.width = ((sp.stamina ?? 1) * 100).toFixed(0) + '%'; $('#mSprWho').textContent = `#${sp.num} · ${sprintSecs(sp).toFixed(1)} s`; $('#meters').classList.toggle('on', !!G.sprintOn); $('#meters').classList.toggle('low', (sp.stamina ?? 1) < 0.2); }
 }
 
@@ -3735,6 +3802,8 @@ window.addEventListener('keydown', e => {
   if (code === 'KeyV' && G) { toggleView(); return; }
   if (mode === 'presnap') {
     if ((performance.now() - (G.presnapAt || 0) < 500 || tutBlocksSnap()) && ['Space', 'KeyR'].includes(code)) return; // a key still being hit from the last play must not snap the next one
+    // hard: moving before the snap is a false start. (Only a fresh key press counts, not one still held from the last play.)
+    if (settings.diff === 2 && !G.tut && /^(Key[WASD]|Arrow(Up|Down|Left|Right))$/.test(code) && performance.now() - (G.presnapAt || 0) > 450) { preSnapFoul('falsestart'); return; }
     if (code === 'Space') snap('pass');
     else if (code === 'KeyR') { snap('pass'); if (play) play.autoRB = true; } // R: pass play, ball goes to the running back
     else if (code === 'KeyC') audible(); else if (code === 'KeyT') callTimeout();
@@ -3954,6 +4023,7 @@ function howTo(sec = 'basics') {
       <div><h3>Punt returns</h3><p>Run under the ring and catch it, or press Space while it's in the air for a fair catch: nobody may hit you, and your drive starts there. Let it drop and it bounces: stay away and their cover team downs it, or scoop it up and risk a muff.</p></div>
       <div><h3>Kickoffs</h3><p>2025 NFL rules: nobody but the kicker and the returners moves until the ball is caught or lands. Into the end zone: touchback at the 35. Out of bounds or short of the 20: ball at the 40. Behind late? Press O (or Onside) for an onside kick.</p></div>`],
     rules: ['Clock and rules', `<div><h3>The clock</h3><p>NFL rules, scaled to your quarter length. Incomplete passes, scores, changes of possession, timeouts and the two-minute warning stop it until the snap. Out of bounds does too, but only in the last 2:00 of the first half and the last 5:00 of the second. First downs don't stop it. An amber clock is stopped.</p></div>
+      <div><h3>Penalties</h3><p>The referee (black and white stripes) throws a yellow flag for a foul. You have 25 seconds to snap: the play clock is under the score, and letting it run out is <b>delay of game</b>. On Hard, pressing a movement key before the snap is a <b>false start</b>. Both cost 5 yards (half the distance near your goal line) and the down is replayed, just like the NFL.</p></div>
       <div><h3>Overtime</h3><p>Both teams get the ball once, then the next score wins.</p></div>
       <div><h3>Injuries</h3><p>A hard hit can knock a player out. The best healthy reserve at his position comes in, or a 1½-star fill-in. In a career he misses games too.</p></div>
       <div><h3>Career</h3><p>Wins earn booster points for upgrades. Sign free agents under the salary cap, draft rookies, trade players and picks. Make the playoffs, then win four games to lift the Iron Bull.</p></div>`],
@@ -4737,6 +4807,7 @@ function frame(now) {
     if (st < steps - 1 && G) for (const p of allPlayers()) if (p.root.visible) animate(p, dt);
   }
   if (G) for (const p of allPlayers()) if (p.photoSnap) { p.photoSnap = false; photoFlash(); } // the team photo: click
+  updateRef(window.__gdSteps > 1 ? dt * window.__gdSteps : dt); // the referee (hidden when there's no play to officiate)
   if (G) { for (const p of allPlayers()) if (p.root.visible) animate(p, dt); updateBall(); if (aiming) drawAim(); updateMarkers(); }
   crowdU.uTime.value += dt; hypeLevel = lerp(hypeLevel, 0.3, damp(0.35, dt)); crowdU.uHype.value = hypeLevel;
   updateCamera(dt);
@@ -4872,6 +4943,8 @@ const TIPS = [
   ['Every career season starts with a seven-round draft, and you can trade players or picks until the trade deadline.'],
   ['The salary cap is separate from booster points: keep your payroll under it when you sign free agents.'],
   ['Make the playoffs in your career, then win four straight to lift the Iron Bull.'],
+  ['You have 25 seconds to snap the ball: watch the play clock under the score. Let it run out and the referee flags you for delay of game, 5 yards.'],
+  ['On Hard, touching a movement key before the snap is a false start: the referee throws a yellow flag and you lose 5 yards.', 'Snap before the play clock under the score runs out, or the referee flags you for delay of game: 5 yards.'],
   ['Injured players miss games in a career, and the best healthy reserve steps in. Keep some depth on the bench.'],
   ['Hard mode: defenders contain the edges and spy your quarterback. Easy mode gives you more room to run.'],
 ];
