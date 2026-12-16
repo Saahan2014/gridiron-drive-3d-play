@@ -29,7 +29,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 </style>
 </head>
 <body>
-<div id="ver" aria-label="Version">v1.37</div>
+<div id="ver" aria-label="Version">v1.38</div>
 <style>
 #stage{position:fixed;inset:0}#stage canvas{display:block;width:100%;height:100%}
 #hud{position:fixed;top:10px;left:50%;transform:translateX(-50%);width:max-content;max-width:98vw;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;z-index:5}
@@ -183,17 +183,26 @@ body.tutMode #board,body.tutMode #hTO,body.tutMode #presnap{display:none!importa
 <div id="modal" class="hidden"><div class="card" id="mCard"></div></div>
 
 <style>
-#menu{position:fixed;inset:0;z-index:30;overflow:auto;background:radial-gradient(120% 80% at 50% 0%,#24345e 0%,#0f1730 45%,#070b16 100%)}
-#menu .wrap{min-height:100%;display:grid;grid-template-rows:1fr auto;padding:clamp(18px,4vw,48px)}
-.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(16px,4vw,56px);align-items:center;max-width:1180px;margin:0 auto;width:100%}
-.title{font:400 clamp(46px,7.4vw,96px)/.95 "Graduate",serif;margin:0;color:#fff;text-shadow:0 6px 0 #0b1a3a}
+#menu{position:fixed;inset:0;z-index:30;overflow:hidden;background:radial-gradient(120% 80% at 50% 0%,#24345e 0%,#0f1730 45%,#070b16 100%)}
+#menu.tall{overflow:auto}
+/* The start screen always fits the window: sizes follow the window's height (vh) as well as its width, and fitMenu()
+   shrinks the whole page a little more if something still does not fit. */
+#menu .wrap{--mp:clamp(10px,3.2vmin,40px);height:100%;display:flex;flex-direction:column;padding:var(--mp) var(--mp) 0}
+#menu.tall .wrap{height:auto;min-height:100%}
+.hero{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.86fr);grid-template-rows:minmax(0,1fr);gap:clamp(16px,4vw,56px);align-items:center;max-width:1180px;margin:0 auto;width:100%}
+.heroL{display:flex;flex-direction:column;justify-content:center;min-height:0}
+.heroR{display:flex;flex-direction:column;justify-content:center;gap:clamp(8px,1.6vh,16px);height:100%;min-height:0}
+.title{font:400 clamp(26px,min(7vw,9.2vh),92px)/.95 "Graduate",serif;margin:0 0 clamp(8px,1.8vh,18px);color:#fff;text-shadow:0 .06em 0 #0b1a3a}
 .title em{font-style:normal;color:var(--yel)}
-.tag3d{display:inline-block;font:800 clamp(18px,2.4vw,28px)/1 "Barlow Condensed";background:var(--yel);color:#111;padding:6px 12px;border-radius:8px;transform:rotate(-4deg);margin-left:6px;vertical-align:middle}
-.lede{color:var(--quiet);font-weight:500;font-size:19px;max-width:46ch;margin:14px 0 22px}
-.mbtns{display:grid;gap:10px;max-width:380px}
-.mbtns button{background:#1d2747;border:1px solid var(--line);font-size:22px;font-weight:700;padding:10px 18px;text-align:left;display:flex;justify-content:space-between;align-items:center}
+.tag3d{display:inline-block;font:800 clamp(15px,.32em,28px)/1 "Barlow Condensed";background:var(--yel);color:#111;padding:.2em .42em;border-radius:8px;transform:rotate(-4deg);margin-left:6px;vertical-align:middle;text-shadow:none}
+.lede{color:var(--quiet);font-weight:500;font-size:clamp(15px,2.3vh,19px);max-width:46ch;margin:0 0 clamp(10px,2.2vh,22px)}
+.mbtns{display:grid;grid-template-columns:1fr 1fr;gap:clamp(6px,1.2vh,10px);max-width:540px;width:100%}
+.mbtns button{background:#1d2747;border:1px solid var(--line);font-size:clamp(16px,2.6vh,21px);font-weight:700;line-height:1.15;padding:clamp(5px,1vh,9px) 14px;min-height:clamp(38px,6.6vh,56px);text-align:left;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:1px}
+.mbtns button small{font-size:clamp(12.5px,1.9vh,15px);font-weight:500;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.mbtns #mNew,.mbtns #mCont,.mbtns #mFeed{grid-column:1/-1;flex-direction:row;justify-content:space-between;align-items:center;gap:12px}
+.mbtns #mNew small,.mbtns #mCont small,.mbtns #mFeed small{flex:0 1 auto}
+.mbtns #mFeed{background:transparent;min-height:clamp(34px,5.4vh,46px);font-size:clamp(15px,2.3vh,19px)}
 .mbtns button.pri{background:var(--yel);color:#111}
-.mbtns button small{font-size:15px;font-weight:500;opacity:.75}
 #mAcct{position:absolute;top:16px;right:16px;z-index:2;background:#1d2747;border:1px solid var(--line);font-size:16px;font-weight:700;padding:8px 14px;border-radius:10px}
 #mAcct.in{background:rgba(255,210,63,.15);border-color:var(--yel)}
 .acct{max-width:420px;margin:0 auto}.acct textarea{width:100%;box-sizing:border-box;min-height:120px;padding:10px 12px;font:inherit;font-size:16px;border-radius:10px;border:1px solid var(--line);background:#0f1530;color:#fff;resize:vertical}
@@ -201,11 +210,13 @@ body.tutMode #board,body.tutMode #hTO,body.tutMode #presnap{display:none!importa
 .acct .err{color:#ff8a80;min-height:1.3em;margin:10px 0 0;font-size:14px}.acct .ok{color:#9be7a1}.acct .row2{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}.acct .row2 button{flex:1}
 .acct button.pri{background:var(--yel);color:#141414;border-color:transparent;font-weight:800}
 .acct .switch{background:none;border:0;color:var(--yel);padding:0;font-size:15px;cursor:pointer;text-decoration:underline}
-.setrow{display:flex;flex-wrap:wrap;gap:16px;margin-top:20px;color:var(--quiet);font-size:15px}
-#tips{margin-top:22px;max-width:520px;background:rgba(20,27,51,.75);border:1px solid var(--line);border-radius:14px;padding:12px 16px 10px;overflow:hidden}
+.setcard{background:rgba(20,27,51,.75);border:1px solid var(--line);border-radius:14px;padding:clamp(6px,1.2vh,12px) 14px;display:grid;gap:clamp(4px,.9vh,8px);color:var(--quiet);font-size:clamp(14px,2.1vh,16px)}
+.setline{display:flex;align-items:center;justify-content:space-between;gap:12px}.setcard .seg{margin-top:0;flex:0 0 auto}
+.setcard .seg button{min-height:clamp(30px,5vh,38px);padding:2px clamp(9px,1.6vh,14px);font-size:clamp(14px,2.2vh,17px)}
+#tips{width:100%;background:rgba(20,27,51,.75);border:1px solid var(--line);border-radius:14px;padding:12px 16px 10px;overflow:hidden}
 .tipHead{display:flex;align-items:center;gap:10px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--yel)}.tipHead span{color:var(--quiet);letter-spacing:.02em}
-#tipNext{margin-left:auto;background:none;border:0;color:var(--quiet);font-size:14px;padding:2px 4px;text-transform:none;letter-spacing:0;cursor:pointer}#tipNext:hover{color:#fff}
-#tipText{margin:6px 0 10px;font-size:17px;line-height:1.35;font-weight:500;color:#e6eaf4;min-height:2.7em}
+#tipNext{min-height:0;margin-left:auto;background:none;border:0;color:var(--quiet);font-size:14px;padding:2px 4px;text-transform:none;letter-spacing:0;cursor:pointer}#tipNext:hover{color:#fff}
+#tipText{margin:4px 0 8px;font-size:clamp(14px,2.2vh,17px);line-height:1.35;font-weight:500;color:#e6eaf4;min-height:2.7em}
 #tipText.in{animation:tipIn .6s ease-out both}
 @keyframes tipIn{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
 .tipBar{height:3px;border-radius:2px;background:rgba(255,255,255,.08);overflow:hidden}.tipBar i{display:block;height:100%;width:0;background:var(--yel);opacity:.7}
@@ -214,9 +225,9 @@ body.tutMode #board,body.tutMode #hTO,body.tutMode #presnap{display:none!importa
 .seg{display:inline-flex;background:#141b33;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:4px}
 .seg button{min-height:38px;border-radius:0;padding:4px 14px;background:transparent;font-size:17px}
 .seg button[aria-pressed=true]{background:var(--yel);color:#111}
-.art{position:relative;aspect-ratio:1/1;max-height:70vh;width:100%}
-.art svg{width:100%;height:100%}
-.turf{height:64px;margin:20px calc(-1*clamp(18px,4vw,48px)) calc(-1*clamp(18px,4vw,48px));background:repeating-linear-gradient(90deg,#2f8a3a 0 70px,#348f3d 70px 140px);border-top:4px solid #fff;position:relative}
+.art{flex:1 1 0;min-height:0;max-height:48vh;display:flex;justify-content:center}.art.none{display:none}
+.art svg{height:100%;width:auto;max-width:100%;aspect-ratio:1/1}
+.turf{flex:0 0 auto;height:clamp(8px,4.4vh,44px);margin:clamp(8px,2vh,20px) calc(-1*var(--mp)) 0;background:repeating-linear-gradient(90deg,#2f8a3a 0 70px,#348f3d 70px 140px);border-top:4px solid #fff;position:relative}
 .turf::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 69px,rgba(255,255,255,.75) 69px 71px)}
 #panel{position:fixed;inset:0;z-index:25;overflow:auto;padding:clamp(12px,3vw,32px);background:linear-gradient(180deg,rgba(6,9,18,.55),rgba(6,9,18,.82))}
 .hub{max-width:1100px;margin:0 auto;display:grid;gap:16px;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
@@ -266,36 +277,30 @@ table{width:100%;border-collapse:collapse;font-size:17px}th,td{padding:6px 6px;b
 .bteam{display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bteam i{width:10px;height:14px;border-radius:3px;border:2px solid;flex:none}.bteam small{color:var(--quiet);font-size:11px;min-width:12px}.bteam.me b{color:var(--yel)}
 .trophy{display:flex;align-items:center;gap:16px;margin:10px 0 14px;padding:12px 16px;border-radius:14px;background:linear-gradient(90deg,rgba(255,210,63,.18),transparent)}.trophy h2{margin:0 0 4px;color:var(--yel)}.trophy p{margin:0}
 .howto dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 16px;margin:0}.howto dt{color:var(--yel)}.howto dd{margin:0;color:#dfe3ee;font-weight:500}
-@media(max-width:760px){#bView{top:84px;right:8px;font-size:13px;padding:4px 8px}#hud{top:6px;gap:4px}.tm{font-size:15px;padding:3px 8px;gap:6px}.tm .pts{font-size:22px;min-width:22px}.tm.hasball .ab::after{font-size:11px}.mid{padding:2px 8px}#hClock{font-size:20px}#hQtr{font-size:11px;white-space:nowrap}#downBar{font-size:14px;gap:8px;padding:2px 10px}#kickui{right:12px}#kickui .bar{height:180px}#kickui .tag{max-width:150px;font-size:14px}#presnap button{font-size:15px;padding:6px 10px}#presnap small{display:none}.hero{grid-template-columns:1fr}.art{max-height:34vh;order:-1}.hub{grid-template-columns:1fr}#board .tm{font-size:17px;padding:4px 8px}.tm .pts{font-size:24px}#presnap{bottom:64px;right:8px}#meters{display:none}}
+@media(max-width:760px){#bView{top:84px;right:8px;font-size:13px;padding:4px 8px}#hud{top:6px;gap:4px}.tm{font-size:15px;padding:3px 8px;gap:6px}.tm .pts{font-size:22px;min-width:22px}.tm.hasball .ab::after{font-size:11px}.mid{padding:2px 8px}#hClock{font-size:20px}#hQtr{font-size:11px;white-space:nowrap}#downBar{font-size:14px;gap:8px;padding:2px 10px}#kickui{right:12px}#kickui .bar{height:180px}#kickui .tag{max-width:150px;font-size:14px}#presnap button{font-size:15px;padding:6px 10px}#presnap small{display:none}.hub{grid-template-columns:1fr}#board .tm{font-size:17px;padding:4px 8px}.tm .pts{font-size:24px}#presnap{bottom:64px;right:8px}#meters{display:none}}
+@media(max-height:720px){.lede{display:none}}
+@media(max-height:480px){#menu .wrap{--mp:10px}.title{font-size:clamp(22px,8vh,34px);margin-bottom:8px}.mbtns{gap:5px}.mbtns button{min-height:34px;padding:3px 12px;font-size:16px}.mbtns button small{display:none}.mbtns #mNew small,.mbtns #mCont small{display:block}.mbtns #mFeed{min-height:30px}.art,.turf{display:none}.heroR{gap:6px}.setcard{padding:5px 12px;gap:3px;font-size:14px}.setcard .seg button{min-height:28px;font-size:14px}#tips{padding:6px 12px}#tipText{font-size:14px;margin:2px 0 5px}}
+@media(max-width:760px) and (orientation:portrait){.hero{grid-template-columns:1fr;grid-template-rows:auto auto;align-content:center;gap:clamp(10px,2vh,18px)}.heroR{height:auto}.art{display:none}.title{font-size:clamp(28px,min(11vw,6.2vh),64px)}.title .t1{display:block}.mbtns{max-width:none}.turf{height:10px}#mAcct{top:10px;right:10px;font-size:14px;padding:6px 10px;max-width:40vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
 </style>
 <div id="menu">
   <button id="mAcct" type="button" class="hidden"><span id="mAcctTxt">Log in / Sign up</span></button>
   <div class="wrap">
     <div class="hero">
-      <div>
-        <h1 class="title">Gridiron <em>Drive</em> <span class="tag3d">3D</span></h1>
+      <div class="heroL">
+        <h1 class="title"><span class="t1">Gridiron</span> <em>Drive</em> <span class="tag3d">3D</span></h1>
         <p class="lede">Call the snap, drop back, read the field and throw. Juke, spin and dive after the catch. Then run the front office between games and chase the championship.</p>
         <div class="mbtns">
           <button class="pri" id="mNew">New career <small>pick a team</small></button>
           <button id="mCont" class="hidden">Continue career <small id="mContSub"></small></button>
           <button id="mQuick">Quick game <small>one game, no saves</small></button>
-          <button id="mTour">Iron Bull tournament <small id="mTourSub">a knockout bracket to the Iron Bull</small></button>
+          <button id="mTour">Iron Bull tournament <small id="mTourSub">a knockout bracket</small></button>
           <button id="mTut">Tutorial <small>learn by playing</small></button>
-          <button id="mHow">How to play</button>
+          <button id="mHow">How to play <small>controls and plays</small></button>
           <button id="mFeed" class="hidden">Send feedback <small>tell me what to fix or add</small></button>
         </div>
-        <div class="setrow">
-          <label>Difficulty<br><span class="seg" id="sDiff"></span></label>
-          <label>Quarter length<br><span class="seg" id="sQlen"></span></label>
-          <label>Camera<br><span class="seg" id="sCam"></span></label>
-        </div>
-        <div id="tips" aria-live="polite">
-          <div class="tipHead"><b>Tip</b><span id="tipNum"></span><button id="tipNext" type="button" aria-label="Next tip">Next tip ›</button></div>
-          <p id="tipText"></p>
-          <div class="tipBar"><i id="tipFill"></i></div>
-        </div>
       </div>
-      <div class="art" aria-hidden="true">
+      <div class="heroR">
+        <div class="art" aria-hidden="true">
         <svg viewBox="0 0 400 400">
           <defs><radialGradient id="glow" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#ffe9a3" stop-opacity=".55"/><stop offset="1" stop-color="#ffe9a3" stop-opacity="0"/></radialGradient>
           <linearGradient id="lth" x1="0" x2="1"><stop offset="0" stop-color="#7a3e1c"/><stop offset=".5" stop-color="#a8582a"/><stop offset="1" stop-color="#6b3415"/></linearGradient></defs>
@@ -304,6 +309,17 @@ table{width:100%;border-collapse:collapse;font-size:17px}th,td{padding:6px 6px;b
           <path d="M40 330 Q170 40 330 120" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="2 12" stroke-linecap="round" opacity=".7"/>
           <g transform="translate(300 128) rotate(-28)"><ellipse rx="56" ry="32" fill="url(#lth)" stroke="#3c1d0b" stroke-width="3"/><path d="M-50 0 Q0 -10 50 0" stroke="#fff" stroke-width="3" fill="none" opacity=".9"/><g stroke="#fff" stroke-width="5" stroke-linecap="round"><path d="M-22 -16V-4"/><path d="M-11 -18V-6"/><path d="M0 -19V-7"/><path d="M11 -18V-6"/><path d="M22 -16V-4"/></g><path d="M-24 -10H24" stroke="#fff" stroke-width="4"/></g>
         </svg>
+      </div>
+        <div class="setcard">
+          <div class="setline"><span>Difficulty</span><span class="seg" id="sDiff"></span></div>
+          <div class="setline"><span>Quarter length</span><span class="seg" id="sQlen"></span></div>
+          <div class="setline"><span>Camera</span><span class="seg" id="sCam"></span></div>
+        </div>
+        <div id="tips" aria-live="polite">
+          <div class="tipHead"><b>Tip</b><span id="tipNum"></span><button id="tipNext" type="button" aria-label="Next tip">Next tip ›</button></div>
+          <p id="tipText"></p>
+          <div class="tipBar"><i id="tipFill"></i></div>
+        </div>
       </div>
     </div>
     <div class="turf"></div>
@@ -3727,9 +3743,34 @@ function showMenu() {
   [qbRing, rbRing, recRing, landRing, landDot, ballShadow, trail, burst, ...openMarks].forEach(m => m.visible = false); hideAim(); sim = null; sp = null;
   show('#panel', false); show('#menu', true); segs(); startTips(); acctButton(); show('#mFeed', feedbackOn());
   const has = career && !career.quick; show('#mCont', !!has);
-  $('#mTourSub').textContent = tour && !tour.done ? `continue: ${tourNextText()}` : 'a knockout bracket to the Iron Bull';
+  $('#mTourSub').textContent = tour && !tour.done ? `continue: ${tourNextText()}` : 'a knockout bracket';
   if (has) $('#mContSub').textContent = `${teamById(career.teamId).name} · season ${career.season}`;
+
+  fitMenu();
 }
+// The start screen always fits the window, with no scrolling. The styles size it by the window's height as well as its
+// width; this measures what is left over and shrinks the whole page a little more when it still does not fit, and
+// hides the goalpost picture when there is no room for it. Only a window too small to read lets the page scroll.
+function fitMenu() {
+  const m = $('#menu'); if (!m || m.classList.contains('hidden')) return;
+  const w = m.querySelector('.wrap'), hero = m.querySelector('.hero'), art = m.querySelector('.art');
+  w.style.zoom = ''; art.classList.remove('none'); m.classList.remove('tall');
+  const gapOf = el => parseFloat(getComputedStyle(el).rowGap) || 0;
+  const extent = el => { // height of a column's contents, leaving out the picture, which shrinks to fit
+    const k = [...el.children].filter(c => c.offsetParent && !c.classList.contains('art'));
+    return k.reduce((t, c) => { const st = getComputedStyle(c); return t + c.offsetHeight + parseFloat(st.marginTop) + parseFloat(st.marginBottom); }, 0) + gapOf(el) * Math.max(0, k.length - 1);
+  };
+  const [L, R] = [...hero.children].map(extent), oneCol = getComputedStyle(hero).gridTemplateColumns.trim().split(/\s+/).length < 2;
+  const need = oneCol ? L + R + gapOf(hero) : Math.max(L, R), have = hero.clientHeight, H = m.clientHeight;
+  if (need > have + 1) {
+    const z = H / (need + H - have) * 0.985; // the padding and the turf strip shrink along with everything else
+    if (z < 0.6) { m.classList.add('tall'); return; } // too small to read if shrunk any further: let it scroll
+    w.style.zoom = z.toFixed(3);
+  }
+  if (!oneCol && art.offsetHeight < 90) art.classList.add('none');
+}
+addEventListener('resize', fitMenu);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitMenu);
 $('#mNew').addEventListener('click', teamPicker);
 $('#mCont').addEventListener('click', () => hub());
 $('#mQuick').addEventListener('click', quickGame);
@@ -4681,6 +4722,7 @@ function showTip(step) {
   el.classList.remove('in'); void el.offsetWidth; el.textContent = (isTouch && t[1]) || t[0]; el.classList.add('in'); // slides in
   bar.classList.remove('run'); void bar.offsetWidth; bar.classList.add('run'); // fills up over the 15 seconds
   $('#tipNum').textContent = `${tipState.i + 1} of ${TIPS.length}`;
+  fitMenu(); // a longer tip can take an extra line
 }
 function startTips() { // runs only while the start screen is up
   clearInterval(tipState.timer); showTip(tipState.order.length ? 1 : 0);
