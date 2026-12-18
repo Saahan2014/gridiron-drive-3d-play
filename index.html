@@ -29,7 +29,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 </style>
 </head>
 <body>
-<div id="ver" aria-label="Version">v1.42</div>
+<div id="ver" aria-label="Version">v1.43</div>
 <style>
 #stage{position:fixed;inset:0}#stage canvas{display:block;width:100%;height:100%}
 #hud{position:fixed;top:10px;left:50%;transform:translateX(-50%);width:max-content;max-width:98vw;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;z-index:5}
@@ -224,9 +224,6 @@ body.tutMode #hint,body.tutMode #board,body.tutMode #hTO,body.tutMode #presnap{d
 .acct .err{color:#ff8a80;min-height:1.3em;margin:10px 0 0;font-size:14px}.acct .ok{color:#9be7a1}.acct .row2{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}.acct .row2 button{flex:1}
 .acct button.pri{background:var(--yel);color:#141414;border-color:transparent;font-weight:800}
 .acct .switch{background:none;border:0;color:var(--yel);padding:0;font-size:15px;cursor:pointer;text-decoration:underline}
-.setcard{background:rgba(20,27,51,.75);border:1px solid var(--line);border-radius:14px;padding:clamp(6px,1.2vh,12px) 14px;display:grid;gap:clamp(4px,.9vh,8px);color:var(--quiet);font-size:clamp(14px,2.1vh,16px)}
-.setline{display:flex;align-items:center;justify-content:space-between;gap:12px}.setcard .seg{margin-top:0;flex:0 0 auto}
-.setcard .seg button{min-height:clamp(30px,5vh,38px);padding:2px clamp(9px,1.6vh,14px);font-size:clamp(14px,2.2vh,17px)}
 #tips{width:100%;background:rgba(20,27,51,.75);border:1px solid var(--line);border-radius:14px;padding:12px 16px 10px;overflow:hidden}
 .tipHead{display:flex;align-items:center;gap:10px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--yel)}.tipHead span{color:var(--quiet);letter-spacing:.02em}
 #tipNext{min-height:0;margin-left:auto;background:none;border:0;color:var(--quiet);font-size:14px;padding:2px 4px;text-transform:none;letter-spacing:0;cursor:pointer}#tipNext:hover{color:#fff}
@@ -268,6 +265,15 @@ table{width:100%;border-collapse:collapse;font-size:17px}th,td{padding:6px 6px;b
 .mini:disabled{opacity:.4;cursor:default}
 .tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}.tabs button{background:#1a2240;padding:4px 14px;min-height:38px}.tabs button[aria-pressed=true]{background:var(--yel);color:#111}
 .back{background:#1d2747;border:1px solid var(--line);padding:6px 16px;margin-bottom:10px}
+/* the setup screen before a quick game or a new career */
+.setup{max-width:740px}.setup .box{padding:18px 22px}.setup h2{margin:0 0 2px}.setup .muted{margin:0 0 14px}
+.setrows{display:grid;gap:8px}
+.setrow{display:flex;align-items:center;justify-content:space-between;gap:16px;background:#141b33;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.setlbl{display:grid;gap:2px;min-width:0}.setlbl b{font-size:17px}.setlbl span{color:var(--quiet);font-size:13.5px;line-height:1.3}
+.setrow .seg{margin-top:0;flex:0 0 auto}.setrow .seg button{min-height:36px;padding:3px 13px;font-size:16px}
+.setgo{display:block;width:100%;margin-top:14px;min-height:52px;font-size:20px;font-weight:800;background:var(--yel);color:#111;border-color:transparent}
+.hubtop{display:flex;gap:8px;align-items:center}.hubtop button{margin-bottom:8px;min-height:36px;padding:4px 14px;background:#1d2747;border:1px solid var(--line)}
+@media(max-width:620px){.setrow{flex-wrap:wrap}.setrow .seg{width:100%}.setrow .seg button{flex:1;padding:3px 6px}}
 .trow{cursor:pointer;gap:10px;justify-content:flex-start}.trow .who{flex:1;text-align:left}.trow .stars{margin-left:auto}.trow input{width:18px;height:18px;flex:none;accent-color:var(--yel)}
 .trhead{margin:6px 0 8px;font-size:15px}.trhead select{margin-left:6px;background:#141b33;color:#fff;border:1px solid var(--line);border-radius:8px;padding:5px 8px;font:inherit;max-width:100%}
 .trsum{background:#2a1820;border:1px solid #6b2b3a;border-radius:10px;padding:8px 12px;margin:0 0 8px;font-size:14px}.trsum.ok{background:#16301f;border-color:#2f7a45}
@@ -311,7 +317,7 @@ table{width:100%;border-collapse:collapse;font-size:17px}th,td{padding:6px 6px;b
 .howto dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 16px;margin:0}.howto dt{color:var(--yel)}.howto dd{margin:0;color:#dfe3ee;font-weight:500}
 @media(max-width:760px){#bView{top:84px;right:8px;font-size:13px;padding:4px 8px}#hud{top:6px;gap:4px}.tm{font-size:15px;padding:3px 8px;gap:6px}.tm .pts{font-size:22px;min-width:22px}.tm.hasball .ab::after{font-size:11px}.mid{padding:2px 8px}#hClock{font-size:20px}#hQtr{font-size:11px;white-space:nowrap}#downBar{font-size:14px;gap:8px;padding:2px 10px}#kickui{right:12px}#kickui .bar{height:180px}#kickui .tag{max-width:150px;font-size:14px}#presnap button{font-size:15px;padding:6px 10px}#presnap small{display:none}.hub{grid-template-columns:1fr}#board .tm{font-size:17px;padding:4px 8px}.tm .pts{font-size:24px}#presnap{bottom:64px;right:8px}#meters{display:none}}
 @media(max-height:720px){.lede{display:none}}
-@media(max-height:480px){#menu .wrap{--mp:10px}.title{font-size:clamp(22px,8vh,34px);margin-bottom:8px}.mbtns{gap:5px}.mbtns button{min-height:34px;padding:3px 12px;font-size:16px}.mbtns button small{display:none}.mbtns #mNew small,.mbtns #mCont small{display:block}.art{display:none}.turf{height:34px}#mFeed{padding:3px 12px}.heroR{gap:6px}.setcard{padding:5px 12px;gap:3px;font-size:14px}.setcard .seg button{min-height:28px;font-size:14px}#tips{padding:6px 12px}#tipText{font-size:14px;margin:2px 0 5px}}
+@media(max-height:480px){#menu .wrap{--mp:10px}.title{font-size:clamp(22px,8vh,34px);margin-bottom:8px}.mbtns{gap:5px}.mbtns button{min-height:34px;padding:3px 12px;font-size:16px}.mbtns button small{display:none}.mbtns #mNew small,.mbtns #mCont small{display:block}.art{display:none}.turf{height:34px}#mFeed{padding:3px 12px}.heroR{gap:6px}#tips{padding:6px 12px}#tipText{font-size:14px;margin:2px 0 5px}}
 @media(max-width:760px) and (orientation:portrait){.hero{grid-template-columns:1fr;grid-template-rows:auto auto;align-content:center;gap:clamp(10px,2vh,18px)}.heroR{height:auto}.art{display:none}.title{font-size:clamp(28px,min(11vw,6.2vh),64px)}.title .t1{display:block}.mbtns{max-width:none}.turf{height:40px}#mAcct{top:10px;right:10px;font-size:14px;padding:6px 10px;max-width:40vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
 </style>
 <div id="menu">
@@ -325,7 +331,6 @@ table{width:100%;border-collapse:collapse;font-size:17px}th,td{padding:6px 6px;b
           <button class="pri" id="mNew">New career <small>pick a team</small></button>
           <button id="mCont" class="hidden">Continue career <small id="mContSub"></small></button>
           <button id="mQuick">Quick game <small>one game, no saves</small></button>
-          <button id="mDef">Defense game <small>stop six drives</small></button>
           <button id="mTut">Tutorial <small>learn by playing</small></button>
           <button id="mHow">How to play <small>controls and rules</small></button>
         </div>
@@ -341,12 +346,6 @@ table{width:100%;border-collapse:collapse;font-size:17px}th,td{padding:6px 6px;b
           <g transform="translate(300 128) rotate(-28)"><ellipse rx="56" ry="32" fill="url(#lth)" stroke="#3c1d0b" stroke-width="3"/><path d="M-50 0 Q0 -10 50 0" stroke="#fff" stroke-width="3" fill="none" opacity=".9"/><g stroke="#fff" stroke-width="5" stroke-linecap="round"><path d="M-22 -16V-4"/><path d="M-11 -18V-6"/><path d="M0 -19V-7"/><path d="M11 -18V-6"/><path d="M22 -16V-4"/></g><path d="M-24 -10H24" stroke="#fff" stroke-width="4"/></g>
         </svg>
       </div>
-        <div class="setcard">
-          <div class="setline"><span>Difficulty</span><span class="seg" id="sDiff"></span></div>
-          <div class="setline"><span>Quarter length</span><span class="seg" id="sQlen"></span></div>
-          <div class="setline"><span>Camera</span><span class="seg" id="sCam"></span></div>
-          <div class="setline"><span>Their drives</span><span class="seg" id="sDef"></span></div>
-        </div>
         <div id="tips" aria-live="polite">
           <div class="tipHead"><b>Tip</b><span id="tipNum"></span><button id="tipNext" type="button" aria-label="Next tip">Next tip ›</button></div>
           <p id="tipText"></p>
@@ -4405,15 +4404,28 @@ function endGame() {
 
 // ---------- menus (2D) ----------
 const panel = $('#panel');
-function segs() {
-  const mk = (el, vals, key, fmt) => { el.innerHTML = vals.map(v => `<button aria-pressed="${settings[key] === v}" data-v="${v}">${fmt(v)}</button>`).join('');
-    el.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { settings[key] = +b.dataset.v; store.save('gd3d-settings', settings); segs(); })); };
-  mk($('#sDiff'), [0, 1, 2], 'diff', v => ['Easy', 'Normal', 'Hard'][v]);
-  mk($('#sQlen'), [1, 2, 3], 'qlen', v => v + ' min');
-  { const el = $('#sDef'); el.innerHTML = [false, true].map(v => `<button aria-pressed="${!!settings.defense === v}" data-v="${v}">${v ? 'Play it' : 'Watch'}</button>`).join('');
-    el.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { settings.defense = b.dataset.v === 'true'; store.save('gd3d-settings', settings); segs(); })); }
-  const cam = $('#sCam'); cam.innerHTML = [false, true].map(v => `<button aria-pressed="${!!settings.fp === v}" data-v="${v}">${v ? 'First person' : 'Behind'}</button>`).join('');
-  cam.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { settings.fp = b.dataset.v === 'true'; store.save('gd3d-settings', settings); segs(); }));
+// ---------- game setup: the settings get their own screen, before a quick game or a new career ----------
+// (and from the Settings button in your career). The start screen itself is just the buttons.
+let setupShort = false; // a new career's season length
+function setupScreen(kind = 'quick') {
+  const rows = [
+    { k: 'diff', label: 'Difficulty', note: 'Easy gives you more room to run. Hard: defenders contain the edges and spy your quarterback, and moving early draws a flag.', vals: [0, 1, 2], fmt: v => ['Easy', 'Normal', 'Hard'][v] },
+    { k: 'qlen', label: 'Quarter length', note: 'Minutes on the game clock each quarter.', vals: [1, 2, 3], fmt: v => v + ' min' },
+    { k: 'fp', label: 'Camera', note: 'Through your player\'s eyes, or behind the play. V changes it during a game.', vals: [true, false], fmt: v => v ? 'First person' : 'Behind' },
+    { k: 'defense', label: 'Their drives', note: 'Watch them (your defense rating decides them), or play defense yourself.', vals: [false, true], fmt: v => v ? 'Play it' : 'Watch' },
+  ];
+  if (kind === 'career') rows.push({ k: 'season', label: 'Season', note: 'A full NFL schedule, or a short one.', vals: [false, true], fmt: v => v ? 'Short · 8 games' : 'Full · 17 games' });
+  const cur = r => r.k === 'season' ? setupShort : r.k === 'fp' || r.k === 'defense' ? !!settings[r.k] : settings[r.k];
+  const T = { quick: ['Quick game', 'One game against a random team. Nothing is saved.', 'Start the game'], career: ['New career', 'Set up how you play. You pick your team next.', 'Next: pick your team'], hub: ['Settings', 'These apply from your next game.', 'Done'] }[kind];
+  const html = rows.map((r, i) => `<div class="setrow"><div class="setlbl"><b>${r.label}</b><span>${r.note}</span></div><span class="seg" data-i="${i}">${r.vals.map((v, j) => `<button data-j="${j}" aria-pressed="${cur(r) === v}">${r.fmt(v)}</button>`).join('')}</span></div>`).join('');
+  const done = kind === 'quick' ? quickGame : kind === 'career' ? () => teamPicker() : () => hub();
+  openPanel(`<div class="howto setup"><button class="back">${kind === 'hub' ? 'Back to the team' : 'Main menu'}</button><div class="box"><h2>${T[0]}</h2><p class="muted">${T[1]}</p><div class="setrows">${html}</div><button class="setgo" id="setGo">${T[2]} ›</button></div></div>`, kind === 'hub' ? () => hub() : showMenu);
+  panel.querySelectorAll('.setrow .seg').forEach(seg => seg.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    const r = rows[+seg.dataset.i], v = r.vals[+b.dataset.j];
+    if (r.k === 'season') setupShort = v; else { settings[r.k] = v; store.save('gd3d-settings', settings); }
+    seg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  })));
+  $('#setGo').addEventListener('click', done);
 }
 function showMenu() {
   mode = 'menu'; G = null; play = null; timers = []; ui.setPhase(); show('#ticker', false); show('#kickui', false); flipField(false); clearFlag();
@@ -4421,7 +4433,7 @@ function showMenu() {
   [...off, ...def].forEach(p => p.dispose()); off = []; def = []; if (kicker) { kicker.dispose(); kicker = null; }
   ball.visible = false; losLine.visible = fdLine.visible = false; clearRoutes(); camMode = 'orbit';
   [qbRing, rbRing, recRing, landRing, landDot, ballShadow, trail, burst, ...openMarks].forEach(m => m.visible = false); hideAim(); sim = null; sp = null;
-  show('#panel', false); show('#menu', true); segs(); startTips(); acctButton(); show('#mFeed', feedbackOn());
+  show('#panel', false); show('#menu', true); startTips(); acctButton(); show('#mFeed', feedbackOn());
   const has = career && !career.quick; show('#mCont', !!has);
   if (has) $('#mContSub').textContent = `${teamById(career.teamId).name} · season ${career.season}`;
 
@@ -4450,12 +4462,11 @@ function fitMenu() {
 }
 addEventListener('resize', fitMenu);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitMenu);
-$('#mNew').addEventListener('click', teamPicker);
+$('#mNew').addEventListener('click', () => setupScreen('career'));
 $('#mCont').addEventListener('click', () => hub());
-$('#mQuick').addEventListener('click', quickGame);
-$('#mDef').addEventListener('click', defenseGame);
+$('#mQuick').addEventListener('click', () => setupScreen('quick'));
 $('#mHow').addEventListener('click', () => howTo());
-function openPanel(html) { show('#menu', false); panel.innerHTML = `<div class="pwrap">${html}</div>`; show('#panel', true); panel.scrollTop = 0; const b = panel.querySelector('.back'); if (b) b.addEventListener('click', showMenu); fitPanel(); }
+function openPanel(html, back = showMenu) { show('#menu', false); panel.innerHTML = `<div class="pwrap">${html}</div>`; show('#panel', true); panel.scrollTop = 0; const b = panel.querySelector('.back'); if (b) b.addEventListener('click', back); fitPanel(); }
 // ---------- no scrolling: every screen fits the window ----------
 // Lists that are too long for the window are split into pages (‹ 1 / 3 ›) instead of scrolling. If the screen still
 // doesn't fit, it shrinks a little; only a window too small to read lets it scroll.
@@ -4495,12 +4506,11 @@ function fitPanel() {
 addEventListener('resize', () => fitPanel());
 function crest(t, size = 64) { return `<div class="crest" style="background:${t.c1};border-color:${t.c2};width:${size}px;height:${size}px">${t.id}</div>`; }
 function teamPicker() {
-  let short = false;
+  const short = setupShort;
   const grid = cf => DIV_NAMES.map((dn, dv) => `<div class="sect">${CONF_NAMES[cf]} ${dn}</div><div class="grid4">${divTeams(cf, dv).map(id => { const t = teamById(id); return `<button class="tpick" data-id="${id}">${crest(t, 38)}<b>${esc(t.city)} ${esc(t.name)}</b></button>`; }).join('')}</div>`).join('');
-  openPanel(`<div class="howto" style="max-width:1300px"><button class="back">Main menu</button><div class="box"><h2>Pick your team</h2><p style="color:var(--quiet);margin-top:0">32 teams in the real NFL cities (the team names are made up), in two conferences, Liberty and Frontier, each with four divisions of four, like the pros. Ratings are reshuffled for each new career.</p>
-    <div class="tabs seg" id="seasonLen"><button data-len="full" aria-pressed="true">Full season · 17 games</button><button data-len="short" aria-pressed="false">Short season · 8 games</button></div>
-    <div class="confs"><div><h3>Liberty Conference</h3>${grid(0)}</div><div><h3>Frontier Conference</h3>${grid(1)}</div></div></div></div>`);
-  panel.querySelectorAll('#seasonLen button').forEach(b => b.addEventListener('click', () => { short = b.dataset.len === 'short'; panel.querySelectorAll('#seasonLen button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); }));
+  openPanel(`<div class="howto" style="max-width:1300px"><button class="back">Back</button><div class="box"><h2>Pick your team</h2><p style="color:var(--quiet);margin-top:0">32 teams in the real NFL cities (the team names are made up), in two conferences, Liberty and Frontier, each with four divisions of four, like the pros. Ratings are reshuffled for each new career.</p>
+    <p class="muted" style="margin:0 0 10px">${short ? 'Short season · 8 games' : 'Full season · 17 games'} · ${['Easy', 'Normal', 'Hard'][settings.diff]}</p>
+    <div class="confs"><div><h3>Liberty Conference</h3>${grid(0)}</div><div><h3>Frontier Conference</h3>${grid(1)}</div></div></div></div>`, () => setupScreen('career'));
   panel.querySelectorAll('.tpick').forEach(b => b.addEventListener('click', () => newCareer(b.dataset.id, short)));
 }
 function howTo(sec = 'basics') {
@@ -4523,7 +4533,7 @@ function howTo(sec = 'basics') {
       <div><h3>Overtime</h3><p>Both teams get the ball once, then the next score wins.</p></div>
       <div><h3>Injuries</h3><p>A hard hit can knock a player out. The best healthy reserve at his position comes in, or a 1½-star fill-in. In a career he misses games too.</p></div>
       <div><h3>Career</h3><p>Wins earn booster points for upgrades. Sign free agents under the salary cap, draft rookies, trade players and picks. Make the playoffs, then win four games to lift the Iron Bull.</p></div>`],
-    defense: ['Defense', `<div><h3>Playing defense</h3><p>Set <b>Their drives</b> to <b>Play it</b> on the start screen and you play the other team's drives too, or pick <b>Defense game</b> to play only defense: stop as many of their six drives as you can.</p></div>
+    defense: ['Defense', `<div><h3>Playing defense</h3><p>Set <b>Their drives</b> to <b>Play it</b> on the setup screen (it comes up when you start a quick game or a new career; in a career it's under <b>Settings</b>) and you play the other team's drives too.</p></div>
       <div><h3>Before the snap</h3><dl><dt>1 to 4</dt><dd>Your call: man coverage, zone, blitz or run stop. Their offense snaps a couple of seconds after you pick one.</dd><dt>E</dt><dd>Switch players: linebackers, safeties, corners, then the line.</dd><dt>W A S D</dt><dd>Move your man. Stay behind the line: on Hard, crossing it before the snap is offside, 5 yards.</dd></dl></div>
       <div><h3>After the snap</h3><dl><dt>W A S D</dt><dd>Move. The camera looks up the field at their offense, so W runs at them. Let go and he stops and waits.</dd><dt>E</dt><dd>Switch to the defender nearest the ball.</dd><dt>Space</dt><dd>A diving tackle at the ball carrier or the quarterback, or jump for a pass coming down near you.</dd><dt>Shift</dt><dd>Sprint.</dd></dl></div>
       <div><h3>Stopping them</h3><p>Run into the ball carrier to tackle him: you tackle better than the computer. Sack the quarterback before he throws, break up or intercept passes (then run it back yourself), and force fumbles. Four downs without 10 yards and it's your ball.</p></div>`],
@@ -4561,15 +4571,6 @@ function resumeGame() { if (!G || !G.paused) return; G.paused = false; show('#pa
 $('#bPause').addEventListener('click', () => pauseGame());
 document.addEventListener('visibilitychange', () => { if (document.hidden && G && canPause() && !ui.modalOpen && mode !== 'wait') pauseGame(); });
 
-// the defense game: you only play defense. They get six drives from their 25; stop as many as you can
-function defenseGame() {
-  const home = pick(TEAMS), away = pick(TEAMS.filter(t => t !== home));
-  startGame({ home, away, roster: newRoster(3.2), oppR: { off: 3, def: 3 }, label: 'Defense game', defOnly: true, onEnd: r => {
-    const dd = r.dd || { stops: 0, of: 6 };
-    ui.modal(dd.stops >= 4 ? 'Lockdown defense!' : dd.stops >= 2 ? 'Defense game over' : 'They moved the ball', `You stopped ${dd.stops} of ${dd.of} drives and gave up ${r.them} point${r.them === 1 ? '' : 's'}.`, [
-      { label: 'Play again', sub: 'New matchup', fn: defenseGame }, ...(feedbackOn() ? [{ label: 'Send feedback', sub: 'what to fix or add', fn: () => feedbackPanel('after a defense game') }] : []), { label: 'Main menu', sub: '', fn: showMenu }], 0);
-  } });
-}
 const statLine = s => `Passing ${s.comp}/${s.att}, ${s.passYds} yds · rushing ${s.rushYds} yds · ${s.td} TD · ${s.int} INT · sacked ${s.sacks}`;
 
 // ---------- career ----------
@@ -5209,13 +5210,14 @@ function hub(tab = 'office', sub) {
   }
   const results = career.log.slice(-4).reverse().map(t => { const r = (t.match(/^[WLT]/) || ['T'])[0]; return `<div class="res"><i class="${r.toLowerCase()}">${r}</i><span>${esc(t.replace(/^[WLT]\s*/, ''))}</span></div>`; }).join('');
   const place = rankTeams(divTeams(me.cf, me.dv)).indexOf(me.id) + 1;
-  openPanel(`<button class="back">Main menu</button><div class="hub">
+  openPanel(`<div class="hubtop"><button class="back">Main menu</button><button id="hubSet" type="button">Settings</button></div><div class="hub">
     <div class="box side"><div class="teamhead">${crest(me)}<div><h2>${esc(me.city)} ${esc(me.name)}</h2><span class="muted">Season ${career.season} · ${career.phase === 'draft' ? `Off-season · ${divName(me)}` : `${recStr(rec)} · ${['1st', '2nd', '3rd', '4th'][place - 1]} in the ${divName(me)}`}${career.titles ? ` · ${career.titles} Iron Bull${career.titles === 1 ? '' : 's'}` : ''}</span></div></div>
       <div class="stats"><div class="stat"><b>${career.credits}</b><span>Booster points</span></div><div class="stat"><b>${money(capSpace())}</b><span>Cap space</span></div><div class="stat"><b>${Math.round(career.fans)}%</b><span>Fans · ${fb}/win</span></div><div class="stat"><b>${Math.round(career.morale)}</b><span>Morale</span></div></div>
       ${roadToIronBull(me)}
       ${game}
       ${results ? `<div class="sect">Recent results</div><div class="results">${results}</div>` : ''}</div>
     <div class="box main"><div class="tabs${tabList.length > 6 ? ' many' : ''}" role="tablist">${tabs}</div>${body}</div></div>`);
+  $('#hubSet').addEventListener('click', () => setupScreen('hub'));
   panel.querySelectorAll('.tabs:not(.seg) button').forEach(b => b.addEventListener('click', () => hub(b.dataset.t)));
   panel.querySelectorAll('[data-lv]').forEach(b => b.addEventListener('click', () => hub('table', b.dataset.lv)));
   panel.querySelectorAll('[data-up]').forEach(b => b.addEventListener('click', () => { const p = career.roster[b.dataset.up], c = upCost(p.stars); if (career.credits >= c && p.stars < 5) { career.credits -= c; p.stars = Math.min(5, p.stars + 0.5); saveCareer(); hub('upgrades'); } }));
@@ -5674,7 +5676,7 @@ const TUT_STEPS = [
   { id: 'kick', title: 'Kick a field goal', wait: 'kick', side: 'left', setup: () => tutSpot(78, 1, () => startKick(false)),
     body: () => `${K('Press <kbd>Space</kbd> or click', 'Tap')} once to stop the <b>power</b> bar near the top, then again to stop the <b>aim</b> arrow in the middle. Watch the wind tag.` },
   { id: 'defense', title: 'When they have the ball', next: true,
-    body: () => `When the other team has the ball you can <b>watch</b> their drive (your defense rating decides it; ${K('hold <kbd>Space</kbd> or click', 'tap')} to fast-forward) or <b>play it</b>: set <b>Their drives</b> to <b>Play it</b> on the start screen, or try the <b>Defense game</b>.<br><br>On defense you pick a call before the snap (${K('<kbd>1</kbd>-<kbd>4</kbd>', 'in the play list')}), you control the defender in the green ring, ${K('<kbd>E</kbd>', 'Switch')} jumps to the man nearest the ball, and ${K('<kbd>Space</kbd>', 'Dive')} makes a diving tackle or goes up for a pass.<br><br>If they punt or kick off, <b>you return it</b>: get under the ball, catch it, then run it back.` },
+    body: () => `When the other team has the ball you can <b>watch</b> their drive (your defense rating decides it; ${K('hold <kbd>Space</kbd> or click', 'tap')} to fast-forward) or <b>play it</b>: set <b>Their drives</b> to <b>Play it</b> on the setup screen before a game.<br><br>On defense you pick a call before the snap (${K('<kbd>1</kbd>-<kbd>4</kbd>', 'in the play list')}), you control the defender in the green ring, ${K('<kbd>E</kbd>', 'Switch')} jumps to the man nearest the ball, and ${K('<kbd>Space</kbd>', 'Dive')} makes a diving tackle or goes up for a pass.<br><br>If they punt or kick off, <b>you return it</b>: get under the ball, catch it, then run it back.` },
   { id: 'fair', title: 'Punt returns and fair catches', wait: 'fair', setup: () => tutPuntDrill(),
     body: () => `The other team punts to you. ${K('Press <kbd>Space</kbd>', 'Tap <b>Fair catch</b>')} while the ball is in the air: your returner waves an arm. Catch it and the play is over: nobody may hit you, and your drive starts right where you caught it.<br><br>Call it when their coverage is about to arrive. To run it back instead, just catch it and go. Kickoffs never allow a fair catch.` },
   { id: 'tools', title: 'Before the snap', next: true,
@@ -5712,7 +5714,7 @@ function startTutorial(forced) {
 function endTutorial(toQuick) {
   tut.on = false; document.body.classList.remove('tutMode'); $('#tut').classList.add('hidden'); tutHighlight([]);
   if (G) G.tut = false;
-  showMenu(); if (toQuick) quickGame();
+  showMenu(); if (toQuick) setupScreen('quick');
 }
 function tutStep() { return tut.on ? TUT_STEPS[tut.i] : null; }
 function tutBlocksSnap() { const s = tutStep(); return !!(s && s.id === 'kick'); } // the kicking drill: Space kicks, it never snaps a play
