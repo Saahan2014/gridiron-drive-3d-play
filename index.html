@@ -29,7 +29,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 </style>
 </head>
 <body>
-<div id="ver" aria-label="Version">v1.45</div>
+<div id="ver" aria-label="Version">v1.46</div>
 <style>
 #stage{position:fixed;inset:0}#stage canvas{display:block;width:100%;height:100%}
 #hud{position:fixed;top:10px;left:50%;transform:translateX(-50%);width:max-content;max-width:98vw;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;z-index:5}
@@ -1407,12 +1407,19 @@ function updateSpecial(dt) {
 // ---------- input helpers ----------
 // two-handed passing: before the throw, W A S D (or the joystick) moves the quarterback and the arrow keys steer one
 // receiver, so you can work him open yourself. Tab picks which receiver the arrows control.
+// In first person (with a mouse) W runs the way you're looking, A and D step sideways and S backs up; behind the play
+// (and on a touch screen) W is up the field, the way the camera looks.
+function viewRel(fx, fz) {
+  const m = Math.hypot(fx, fz); if (m > 1) { fx /= m; fz /= m; }
+  if (isTouch || !fpPlayer()) return { fx, fz, any: m > 0.15 };
+  const c = Math.cos(fpYaw), s = Math.sin(fpYaw);
+  return { fx: fx * c + fz * s, fz: -fx * s + fz * c, any: m > 0.15 };
+}
 function inputWASD() {
   let fx = 0, fz = 0;
   if (keys.KeyW) fx += 1; if (keys.KeyS) fx -= 1; if (keys.KeyD) fz += 1; if (keys.KeyA) fz -= 1;
   fx += touchState.jy; fz += touchState.jx; if (touchState.back) fx -= 1;
-  const m = Math.hypot(fx, fz); if (m > 1) { fx /= m; fz /= m; }
-  return { fx, fz, any: m > 0.15 };
+  return viewRel(fx, fz);
 }
 function inputArrows() {
   let fx = 0, fz = 0;
@@ -1443,8 +1450,7 @@ function inputVec() {
   if (keys.KeyW || keys.ArrowUp) fx += 1; if (keys.KeyS || keys.ArrowDown) fx -= 1;
   if (keys.KeyD || keys.ArrowRight) fz += 1; if (keys.KeyA || keys.ArrowLeft) fz -= 1;
   fx += touchState.jy; fz += touchState.jx; if (touchState.back) fx -= 1;
-  const m = Math.hypot(fx, fz); if (m > 1) { fx /= m; fz /= m; }
-  return { fx, fz, any: m > 0.15 };
+  return viewRel(fx, fz);
 }
 const sprinting = () => keys.ShiftLeft || keys.ShiftRight || touchState.sprint;
 const bulletOn = () => !!(play && play.bullet) || !!keys.KeyB; // B toggles a bullet pass for this play (holding it works too); Shift is only for sprinting
@@ -2106,6 +2112,7 @@ function endPlay(res) {
   // in a touchback or are downed, and out of bounds late in each half. First downs don't stop it (NFL). Out of bounds
   // earlier in a half stops it only until the ball is spotted, so it keeps running before the snap.
   if (['inc', 'td', 'pick6', 'int', 'fumble', 'recovered', 'safety', 'downed', 'touchback', 'fair'].includes(res.kind) || (res.kind === 'oob' && lateWindow())) G.clockRun = false;
+  timeoutAtWhistle();
   if (G.twoMinPending) later(1.25, twoMinuteWarning);
   const gain = res.x !== undefined ? Math.round(xToYard(res.x) - G.los) : 0;
   const spotY = res.x !== undefined ? clamp(Math.round(xToYard(res.x)), 0, 100) : G.los;
@@ -3400,6 +3407,7 @@ function startDefDrive(startYard, lead) {
 function leaveDef() { if (!G || !G.dlive) return; G.dlive = false; G.ctlD = null; flipField(false); ctlRing.visible = false; makeTeams(); }
 function defNextSnap() {
   mode = 'presnap'; play = null; clearFlag(); G.playClock = PLAY_CLOCK; G.presnapRun = 0; G.presnapAt = performance.now(); G.sprintOn = false;
+  if (G.toPending) { G.toPending = false; if (G.clockRun && G.toLeft > 0) useTimeout(true); } // called after the whistle
   if (G.down === 4) { const c = oppFourth(); if (c !== 'go') { mode = 'wait'; return later(0.6, () => oppKick(c)); } }
   const x0 = yardToX(G.los), bz = G.ballZ, fi = Math.floor(Math.random() * FORMATIONS.length), f = FORMATIONS[fi]; G.form = fi;
   for (const p of off) { const s = offSpot(p, f); p.place(s.x, s.z, 0); p.goTo = null; p.route = undefined; p.setMode(s.mode); p.dvT = 0; p.leadOn = null; }
@@ -3807,14 +3815,23 @@ function preSnapFoul(kind) {
 }
 
 // ---------- timeouts and audibles ----------
-// Two a half. Before the snap a timeout stops the clock right away. Call one during a play and it's saved for the moment
-// the play ends, so the clock stops at the whistle and doesn't run while you line up again.
+// Two a half, and a timeout stops the clock after the play, as in the NFL: call one before the snap or during the play
+// (T, or the timeouts under the score) and the clock stops at the whistle. Called after the whistle, it stops right away.
 function callTimeout() {
   if (!G || G.tut || G.toLeft <= 0 || (G.poss !== 'user' && !G.dlive) || G.pat) return;
-  if (mode === 'presnap') { if (G.clockRun) useTimeout(false); else flash('The clock is already stopped'); return; }
-  if ((mode === 'live' || mode === 'dead') && play && play.kind !== 'return' && !G.toPending) {
-    G.toPending = true; flash('Timeout called: the clock stops when the play ends'); updateHUD();
+  if (G.toPending) return flash('Timeout already called: the clock stops when the play ends');
+  if (mode === 'dead') { if (G.clockRun) useTimeout(true); else flash('The clock is already stopped'); return; }
+  if (mode === 'presnap' || (mode === 'live' && play && play.kind !== 'return')) {
+    G.toPending = true; flash('Timeout called: the clock stops when the play ends'); updateHUD(); ui.setPhase();
   }
+}
+// the play is over: a timeout called before or during it stops the clock now
+function timeoutAtWhistle() {
+  if (!G.toPending) return;
+  G.toPending = false;
+  if (G.clockRun && G.toLeft > 0) { G.toLeft--; G.clockRun = false; const n = G.toLeft; later(1.4, () => banner('Timeout', `The clock stops after the play · ${n} left this half`)); }
+  else later(1.4, () => flash('The clock stopped anyway: timeout saved'));
+  updateHUD();
 }
 function useTimeout(afterPlay) {
   G.toLeft--; G.clockRun = false; G.toPending = false;
@@ -3955,6 +3972,7 @@ function updateBall() {
 }
 
 // ---------- cameras: broadcast, following and first person ----------
+let fpTurn = 0, fpTurnHome = false; // mouse turning still to apply to the first-person view; swing back up the field
 let fpHidden = null, fpYaw = 0, lookX = 0, fpEyeY = 1.9, fpSwitch = 1; // lookX: pointer position across the screen, -1 (left) to 1 (right)
 function fpPlayer() {
   if (!G || !settings.fp) return null;
@@ -4021,7 +4039,7 @@ const _hp = new V3(), _dir = new V3();
 function updateCamera(dt) {
   const fp = fpPlayer();
   const showParts = (p, on) => { p.body.visible = on; if (p.starSprite) p.starSprite.visible = on && p.star; };
-  if (fpHidden && fpHidden !== fp) { showParts(fpHidden, true); fpHidden = null; fpSwitch = 0; } // glide, don't snap, to a new player's eyes
+  if (fpHidden && fpHidden !== fp) { showParts(fpHidden, true); fpHidden = null; fpSwitch = 0; fpTurnHome = true; } // glide, don't snap, to a new player's eyes
   let fov = baseFovV;
   if (fp) {
     showParts(fp, false); fpHidden = fp;
@@ -4032,13 +4050,23 @@ function updateCamera(dt) {
     if (play && play.phase === 'air' && fp === play.target) { // watch the landing ring, then the ball as it arrives
       const f = play.flight, u = f ? clamp((f.t / f.T - 0.55) / 0.4, 0, 1) : 1;
       if (f) _dir.set(lerp(f.to.x, ball.position.x, u), lerp(0.9, ball.position.y, u), lerp(f.to.z, ball.position.z, u)).sub(_hp); else _dir.copy(ball.position).sub(_hp);
+      fpYaw = Math.atan2(-_dir.z, _dir.x); fpTurnHome = true; fpTurn = 0; // W runs at the ball; after the catch the view swings up the field
     }
-    else if (play && play.kind === 'return' && play.phase === 'kickair') _dir.copy(ball.position).sub(_hp);
+    else if (play && play.kind === 'return' && play.phase === 'kickair') { _dir.copy(ball.position).sub(_hp); fpYaw = Math.atan2(-_dir.z, _dir.x); fpTurnHome = true; fpTurn = 0; }
     else if (fp === O.QB && (mode === 'presnap' || (play && play.phase === 'dropback'))) {
       // look around by pushing the pointer to the left or right edge; in the middle the view holds still so aiming is steady
       const edge = 0.6, L = Math.abs(lookX), rate = L > edge ? -Math.sign(lookX) * Math.min(1, (L - edge) / (1 - edge - 0.05)) * 2.4 : 0;
-      fpYaw = clamp(fpYaw + rate * dt, -1.3, 1.3); _dir.set(Math.cos(fpYaw), -0.12, -Math.sin(fpYaw));
+      fpYaw = clamp(fpYaw + rate * dt, -1.3, 1.3); _dir.set(Math.cos(fpYaw), -0.12, -Math.sin(fpYaw)); fpTurn = 0;
       if (aiming) updateAimTarget();
+    }
+    else if (!isTouch) {
+      // with a mouse you turn the view yourself (move it, or push the pointer to the side of the screen when it isn't
+      // locked) and W runs that way. A new ball carrier starts out looking up the field.
+      const wrapA = a => Math.atan2(Math.sin(a), Math.cos(a));
+      if (fpTurnHome) { fpYaw = angLerp(fpYaw, 0, damp(7, dt)); if (Math.abs(wrapA(fpYaw)) < 0.03 || fpTurn) fpTurnHome = false; }
+      const edge = 0.6, L = document.pointerLockElement ? 0 : Math.abs(lookX), rate = L > edge ? -Math.sign(lookX) * Math.min(1, (L - edge) / (1 - edge - 0.05)) * 2.4 : 0;
+      fpYaw = wrapA(fpYaw + fpTurn + rate * dt); fpTurn = 0;
+      _dir.set(Math.cos(fpYaw), -0.12, -Math.sin(fpYaw));
     }
     else {
       // the view turns with him but stays within about 65 degrees of straight ahead, so W always runs the way you look:
@@ -4125,6 +4153,7 @@ const ui = {
     $('#kTag').innerHTML = `<b>${kick.dist}-yard ${kick.pat ? 'extra point' : 'field goal'}</b><br>Wind ${arrow} ${mph} mph · Range ${kick.range} yd<br><span style="color:var(--yel)">${step}</span>`;
   },
   setPhase() {
+    try { drawXhair(); } catch (_) { /* (before the crosshair is set up) */ }
     const inGame = !!G && ['presnap', 'live', 'dead', 'kick', 'sim', 'wait', 'over'].includes(mode);
     show('#hud', inGame); show('#miniWrap', inGame && mode !== 'over'); show('#presnap', mode === 'presnap' && !this.modalOpen);
     const covering = mode === 'kick' && !!kick && !!kick.cover && !kick.over; // you're running down the field on your own punt
@@ -4139,7 +4168,7 @@ const ui = {
     if (mode === 'presnap') {
       show('#bAud', !G.dlive);
       $('#bAud').innerHTML = `Audible <small>(C) ${G.audibles} left</small>`; $('#bAud').disabled = G.audibles <= 0 || G.pat;
-      $('#bTO').innerHTML = `Timeout <small>(T) ${G.toLeft} left</small>`; $('#bTO').disabled = G.toLeft <= 0 || !G.clockRun;
+      $('#bTO').innerHTML = G.toPending ? 'Timeout called <small>stops the clock after the play</small>' : `Timeout <small>(T) ${G.toLeft} left · after the play</small>`; $('#bTO').disabled = G.toLeft <= 0 || G.toPending || G.tut || G.pat;
     }
     const k = isTouch;
     const h = { presnap: k ? 'Tap the field to snap. Then press a receiver and let go to throw, or tap the running back to hand off.' : '<kbd>Space</kbd> snap a pass play · <kbd>R</kbd> hand off to the running back',
@@ -4332,7 +4361,13 @@ function lockMouse(x, y) {
   try { const r = cvs.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (_) { xh.fails++; }
 }
 function unlockMouse() { if (document.pointerLockElement) { xh.self = true; try { document.exitPointerLock(); } catch (_) {} } }
-function drawXhair() { const el = $('#xhair'); el.classList.toggle('hidden', !xh.on); if (xh.on) el.style.transform = `translate(${xh.x}px,${xh.y}px)`; }
+// The crosshair is there whenever a game is on: locked to the game (Esc frees the mouse), or, where the page can't lock
+// the mouse (some embedded views), drawn at the pointer in place of the arrow.
+function drawXhair() {
+  const on = xh.on || (xh.soft && gameOn() && !isTouch && !ui.modalOpen);
+  $('#xhair').classList.toggle('hidden', !on); cvs.style.cursor = on && !xh.on ? 'none' : '';
+  if (on) $('#xhair').style.transform = `translate(${xh.x}px,${xh.y}px)`;
+}
 const ptr = e => xh.on ? { pointerId: e.pointerId, button: e.button, pointerType: e.pointerType, clientX: xh.x, clientY: xh.y } : e;
 function xhTarget() { const el = document.elementFromPoint(xh.x, xh.y); return el && el !== cvs ? el : null; }
 function xhFire(t, type, e) {
@@ -4378,10 +4413,15 @@ cvs.addEventListener('pointerdown', e => {
   if (aiming && e.pointerId !== aiming.id) { aiming.bullet = !aiming.bullet; drawAim(); return; }
   if (play.phase === 'dropback' && play.t > 0.3 && O.QB.hasBall && !play.pending) startAim(false); // a double-click on the snap doesn't fire a throw
 });
+const mouseLooks = () => !!fpPlayer() && !isTouch && !(fpPlayer() === O.QB && (mode === 'presnap' || (play && play.phase === 'dropback'))) && !(play && ((play.phase === 'air' && fpPlayer() === play.target) || (play.kind === 'return' && play.phase === 'kickair')));
 cvs.addEventListener('pointermove', e => {
-  if (xh.on) { xh.x = clamp(xh.x + (e.movementX || 0), 0, innerWidth - 1); xh.y = clamp(xh.y + (e.movementY || 0), 0, innerHeight - 1); drawXhair(); }
+  if (xh.on) {
+    if (mouseLooks()) fpTurn -= (e.movementX || 0) * 0.0042; // in first person the mouse turns your ball carrier's view
+    else xh.x = clamp(xh.x + (e.movementX || 0), 0, innerWidth - 1);
+    xh.y = clamp(xh.y + (e.movementY || 0), 0, innerHeight - 1); drawXhair();
+  } else if (e.pointerType === 'mouse') { xh.x = e.clientX; xh.y = e.clientY; xh.soft = true; drawXhair(); }
   e = ptr(e);
-  const r = cvs.getBoundingClientRect(); if (e.pointerType !== 'touch' || aiming) lookX = clamp((e.clientX - r.left) / r.width * 2 - 1, -1, 1);
+  const r = cvs.getBoundingClientRect(); if (e.pointerType !== 'touch' || aiming) lookX = xh.on && mouseLooks() ? 0 : clamp((e.clientX - r.left) / r.width * 2 - 1, -1, 1);
   if (aiming && e.pointerId === aiming.id && mode === 'live') aimAt(e);
 });
 cvs.addEventListener('pointerup', e => {
@@ -4394,7 +4434,7 @@ cvs.addEventListener('pointerup', e => {
   const bullet = a.bullet || bulletOn();
   if (a.target && hdist(O.QB.pos, a.target) > 2.5) { if (O.QB.hasBall) queueThrow(a.target, bullet, a.lock, a.free); else play.queued = { target: a.target.clone(), bullet, lock: a.lock, free: a.free }; }
 });
-cvs.addEventListener('pointerleave', () => { if (!aiming && !xh.on) lookX = 0; });
+cvs.addEventListener('pointerleave', () => { if (!aiming && !xh.on) lookX = 0; if (xh.soft) { xh.soft = false; drawXhair(); } });
 cvs.addEventListener('pointercancel', e => { if (aiming && e.pointerId === aiming.id) { aiming = null; hideAim(); } });
 { // touch joystick and buttons
   const joy = $('#joy'), knob = joy.querySelector('b'); let jid = null;
@@ -4578,7 +4618,7 @@ function howTo(sec = 'basics') {
     offense: ['Offense', `<div><h3>Before the snap</h3><dl><dt>Space / click the field</dt><dd>Snap a pass play. Keep holding and drag onto a receiver to throw.</dd><dt>R</dt><dd>Hand off to the running back (or click him, or the Hand off button under the play list).</dd><dt>C</dt><dd>Audible: a new formation with new routes (3 a game).</dd><dt>T</dt><dd>Timeout, 2 a half. During a play it stops the clock when the play ends.</dd><dt>V</dt><dd>Camera: behind the play or first person.</dd></dl></div>
       <div><h3>Quarterback</h3><dl><dt>W A S D</dt><dd>Move him. Run him past the line of scrimmage and he takes off: your blockers turn and clear the way.</dd><dt>Click a receiver</dt><dd>Locks on and shows the ball's path; let go to throw. Green diamonds mean open, yellow tight, red covered. A half circle shows how far he can throw.</dd><dt>1 to 5</dt><dd>Throw to that receiver in the play list.</dd><dt>R</dt><dd>After the snap: throw to the running back, while he's still behind the line.</dd><dt>Shift</dt><dd>Sprint while the bar lasts.</dd></dl></div>
       <div><h3>Ball in the air</h3><dl><dt>W A S D</dt><dd>Run your receiver to the ring where it comes down.</dd><dt>Space</dt><dd>Diving catch.</dd></dl></div>
-      <div><h3>With the ball</h3><dl><dt>W A S D</dt><dd>Run. Let go and he stops: he only moves when you move him.</dd><dt>E</dt><dd>A move: a juke away from the nearest tackler, or a spin when one is right in front of you.</dd><dt>Space</dt><dd>Dive two yards forward (over the goal line, it's a touchdown).</dd><dt>Shift</dt><dd>Sprint.</dd><dt>Stiff arm</dt><dd>Happens on its own, more for better players. ★ players have surer hands and sharper cuts.</dd></dl></div>`],
+      <div><h3>With the ball</h3><dl><dt>W A S D</dt><dd>Run. Let go and he stops: he only moves when you move him. In first person W runs the way you look, and moving the mouse turns you.</dd><dt>E</dt><dd>A move: a juke away from the nearest tackler, or a spin when one is right in front of you.</dd><dt>Space</dt><dd>Dive two yards forward (over the goal line, it's a touchdown).</dd><dt>Shift</dt><dd>Sprint.</dd><dt>Stiff arm</dt><dd>Happens on its own, more for better players. ★ players have surer hands and sharper cuts.</dd></dl></div>`],
     kicks: ['Kicks and returns', `<div><h3>Field goals</h3><p>Space (or tap) stops the power bar, then stops the arrow swinging between the posts. Watch the wind.</p></div>
       <div><h3>Punts</h3><p>Set the power and the aim the same way. More power means more distance and hang time. Then you take over the punter: run him down and make the tackle (Space for a diving tackle).</p><p>A punt that lands bounces and rolls. The kicking team can only <b>down</b> a punt nobody touched: they get the ball only if the returner fumbles or muffs it.</p></div>
       <div><h3>Punt returns</h3><p>Run under the ring and catch it, or press Space while it's in the air for a fair catch: nobody may hit you, and your drive starts there. Let it drop and it bounces: stay away and their cover team downs it, or scoop it up and risk a muff.</p></div>
@@ -4594,7 +4634,7 @@ function howTo(sec = 'basics') {
       <div><h3>Stopping them</h3><p>Run into the ball carrier to tackle him: you tackle better than the computer. Sack the quarterback before he throws, break up or intercept passes (then run it back yourself), and force fumbles. Four downs without 10 yards and it's your ball.</p></div>`],
     touch: ['Phones and tablets', `<div><h3>Throwing</h3><p>Tap the field to snap. Press a receiver and let go to throw. Tap the running back in the blue circle to hand off.</p></div>
       <div><h3>Running</h3><p>The joystick at the bottom left moves your player. Move the quarterback past the line to run with him. The buttons: <b>Move</b> (a juke or a spin), <b>Sprint</b>, <b>Dive</b>. On a punt in the air, Dive becomes <b>Fair catch</b>.</p></div>
-      <div><h3>Before the snap</h3><p>Audible and Timeout buttons on the right. Tap the timeouts under the score during a play to stop the clock when it ends.</p></div>`],
+      <div><h3>Before the snap</h3><p>Audible and Timeout buttons on the right. A timeout stops the clock after the play: call it before the snap or during the play (tap the timeouts under the score), and the clock stops at the whistle.</p></div>`],
   };
   const tabs = Object.keys(S).map(k => `<button data-h="${k}" aria-pressed="${k === sec}">${S[k][0]}</button>`).join('');
   openPanel(`<div class="howto wide"><button class="back">Main menu</button><div class="box"><h2>How to play</h2><div class="tabs htabs">${tabs}</div><div class="hsec">${S[sec][1]}</div></div></div>`);
@@ -5505,13 +5545,14 @@ function trophySvg() { // the Iron Bull: a silver bull's head with long horns on
 // ---------- tips on the start screen: a new one slides in every 15 seconds ----------
 // Each tip has a keyboard version and, where the controls differ, a touch-screen version.
 const TIPS = [
+  ['In first person, W runs the way you look. Move the mouse to turn while you carry the ball.', 'Push the stick up to run up the field, sideways to cut.'],
   ['While you play, the mouse stays in the game and a crosshair shows where it points. Esc frees it and pauses; Resume locks it again. Don\'t want it? Set Mouse to Free on the setup screen.', 'Tap the Pause button any time: the game clock and the play clock both stop.'],
   ['Throw an interception and the play isn\'t over: chase him down with W A S D, press E to switch to the man closest to him, and Space to dive at him.', 'Throw an interception and the play isn\'t over: chase him down with the joystick, Switch to the man closest to him, and Dive at him.'],
   ['Press on a receiver and drag to lock on, then let go to throw. The game slows a little while you aim.', 'Touch a receiver to lock on, then let go to throw. The game slows a little while you aim.'],
   ['Hold Shift to sprint. Every player has his own sprint bar, and it fills up again every play.', 'Hold the Sprint button to sprint. Every player has his own sprint bar, and it fills up again every play.'],
   ['With the ball, E makes a move for you: a juke, or a spin when a tackler is right in front. Space dives for two more yards.', 'With the ball, the Move button makes a juke or a spin for you, and Dive stretches for two more yards.'],
   ['Press C to audible: your offense shifts into a new formation with new routes. You get three a game.', 'Tap Audible before the snap: your offense shifts into a new formation with new routes. You get three a game.'],
-  ['Call a timeout during a play (T, or click the timeouts under the score) and the clock stops the moment the play ends. Two a half.', 'Tap the timeouts under the score during a play and the clock stops the moment the play ends. Two a half.'],
+  ['A timeout stops the clock after the play: press T before the snap or during the play and the clock stops at the whistle. Two a half.', 'A timeout stops the clock after the play: tap the timeouts under the score before the snap or during the play. Two a half.'],
   ['While you aim, the half circle on the grass shows how far your quarterback can throw. Aim past it and the ball dies short.'],
   ['Watch the diamonds over your receivers: green is open, yellow is tight, red is covered.'],
   ['Want your quarterback to run? Just move him past the line of scrimmage. Your blockers turn and clear the way.', 'Want your quarterback to run? Move him past the line of scrimmage with the joystick. Your blockers turn and clear the way.'],
@@ -5702,7 +5743,7 @@ requestAnimationFrame(frame);
 window.__cam = camera; window.__spk = () => sp && sp.pl && sp.t > 0.5 ? sp.pl.kind : null; window.__aimInfo = () => aiming ? { lock: aiming.lock && aiming.lock.role, t: aiming.target && [aiming.target.x, aiming.target.z], dots: aimDots.visible } : null;
 window.__gdc = { get trade() { return trade; }, tradeVerdict: () => tradeVerdict(), proposeTrade: () => proposeTrade(), slotAt: n => slotAt(n), draftOrder: () => draftOrder(false), afterCareerGame: (r, o) => afterCareerGame(r, o), restWeek: () => restWeek(), simPlayoffBye: () => simPlayoffBye(), hub: (t, s) => hub(t, s), startDraft: () => startDraft(), finishDraft: () => finishDraft(), nextOpponent: () => nextOpponent(), get career() { return career; } };
 function photoFlash() { let el = $('#camflash'); if (!el) { el = document.createElement('div'); el.id = 'camflash'; el.style.cssText = 'position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:30;transition:opacity .45s ease-out'; document.body.appendChild(el); } el.style.transition = 'none'; el.style.opacity = '0.8'; requestAnimationFrame(() => requestAnimationFrame(() => { el.style.transition = 'opacity .45s ease-out'; el.style.opacity = '0'; })); flash('Team photo!'); }
-window.__gd = { get aiming() { return aiming; }, xh: () => xh, toScreen: p => { const v = new V3(p.pos.x, 1, p.pos.z).project(camera), c = renderer.domElement.getBoundingClientRect(); return [c.left + (v.x + 1) / 2 * c.width, c.top + (1 - v.y) / 2 * c.height]; }, get camMode() { return camMode; }, interceptionCeleb: (l, t, f) => interceptionCeleb(l, t, f), get kick() { return kick; }, maybeInjury: r => maybeInjury(r), endPlay, nextSnap, kickoffTo, get off() { return off; }, get def() { return def; }, tdBanner: t => tdBanner(t || G.home), oppDrive: (y) => oppDrive(y), puntReturn: (y) => startPuntReturn(y), get G() { return G; }, get mode() { return mode; }, get play() { return play; }, snap, startGame, quickGame, newCareer, O: () => O, D: () => D, keys, doJuke, queueThrow, kickPress };
+window.__gd = { get aiming() { return aiming; }, xh: () => xh, get fpYaw() { return fpYaw; }, set fpYaw(v) { fpYaw = v; fpTurnHome = false; fpTurn = 0; }, callTimeout: () => callTimeout(), toScreen: p => { const v = new V3(p.pos.x, 1, p.pos.z).project(camera), c = renderer.domElement.getBoundingClientRect(); return [c.left + (v.x + 1) / 2 * c.width, c.top + (1 - v.y) / 2 * c.height]; }, get camMode() { return camMode; }, interceptionCeleb: (l, t, f) => interceptionCeleb(l, t, f), get kick() { return kick; }, maybeInjury: r => maybeInjury(r), endPlay, nextSnap, kickoffTo, get off() { return off; }, get def() { return def; }, tdBanner: t => tdBanner(t || G.home), oppDrive: (y) => oppDrive(y), puntReturn: (y) => startPuntReturn(y), get G() { return G; }, get mode() { return mode; }, get play() { return play; }, snap, startGame, quickGame, newCareer, O: () => O, D: () => D, keys, doJuke, queueThrow, kickPress };
 
 // ---------- tutorial: a guided practice game that teaches every part of the game by doing it ----------
 var tut = { on: false, i: 0, note: '', caught: false, lastKind: null }; // var: the menu can ask about it before this file has run
@@ -5742,8 +5783,8 @@ const TUT_STEPS = [
   { id: 'fair', title: 'Punt returns and fair catches', wait: 'fair', setup: () => tutPuntDrill(),
     body: () => `The other team punts to you. ${K('Press <kbd>Space</kbd>', 'Tap <b>Fair catch</b>')} while the ball is in the air: your returner waves an arm. Catch it and the play is over: nobody may hit you, and your drive starts right where you caught it.<br><br>Call it when their coverage is about to arrive. To run it back instead, just catch it and go. Kickoffs never allow a fair catch.` },
   { id: 'tools', title: 'Before the snap', next: true,
-    body: () => K(`<kbd>C</kbd> <b>Audible</b>: the offense shifts into a new formation, with new routes and a new run call, 3 a game.<br><kbd>T</kbd> <b>Timeout</b>, 2 each half: stops the clock. Call one during a play and the clock stops when the play ends.<br><kbd>V</kbd> camera.<br><br>The clock follows NFL rules: incompletions, scores, turnovers, timeouts and the two-minute warning stop it until the snap; out of bounds does too, but only late in each half. Overtime gives both teams the ball, then the next score wins.`,
-      `<b>Audible</b>: the offense shifts into a new formation, with new routes and a new run call, 3 a game.<br><b>Timeout</b>, 2 each half: stops the clock. Tap the timeouts under the score during a play and the clock stops when the play ends.<br><br>Incompletions, scores, turnovers, timeouts and the two-minute warning stop the clock until the snap; out of bounds does too, but only late in each half. Overtime gives both teams the ball, then the next score wins.`) },
+    body: () => K(`<kbd>C</kbd> <b>Audible</b>: the offense shifts into a new formation, with new routes and a new run call, 3 a game.<br><kbd>T</kbd> <b>Timeout</b>, 2 each half: stops the clock after the play. Call it before the snap or during the play and the clock stops at the whistle.<br><kbd>V</kbd> camera.<br><br>The clock follows NFL rules: incompletions, scores, turnovers, timeouts and the two-minute warning stop it until the snap; out of bounds does too, but only late in each half. Overtime gives both teams the ball, then the next score wins.`,
+      `<b>Audible</b>: the offense shifts into a new formation, with new routes and a new run call, 3 a game.<br><b>Timeout</b>, 2 each half: stops the clock after the play. Tap the timeouts under the score before the snap or during the play and the clock stops at the whistle.<br><br>Incompletions, scores, turnovers, timeouts and the two-minute warning stop the clock until the snap; out of bounds does too, but only late in each half. Overtime gives both teams the ball, then the next score wins.`) },
   { id: 'career', title: 'Career mode', next: true,
     body: () => `Pick a team and play a season. Wins earn <b>booster points</b> from your supporters; more fans mean more points per win. Spend them in <b>Upgrades</b> (players by half a star, plus conditioning for longer sprints, a bigger playbook, a film room and a weight room), sign players from the <b>Free agents</b> tab, improve the stadium and training in the <b>Front office</b>, or hold a team meeting for morale, which helps catching and ball security. Players age each season: young ones can grow, older ones can slip.<br><br>Your three best receivers and backs wear a <b>★</b>. They catch with their hands, cut sharper and stiff-arm more. The top four teams make the playoffs.` },
   { id: 'done', title: "You're ready", end: true,
