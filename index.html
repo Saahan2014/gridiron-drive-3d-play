@@ -29,7 +29,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 </style>
 </head>
 <body>
-<div id="ver" aria-label="Version">v1.48</div>
+<div id="ver" aria-label="Version">v1.49</div>
 <style>
 #stage{position:fixed;inset:0}#stage canvas{display:block;width:100%;height:100%}
 #hud{position:fixed;top:10px;left:50%;transform:translateX(-50%);width:max-content;max-width:98vw;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;z-index:5}
@@ -139,7 +139,7 @@ body.tutMode #hint,body.tutMode #board,body.tutMode #hTO,body.tutMode #presnap{d
 #acts{position:fixed;right:14px;bottom:22px;display:grid;grid-template-columns:repeat(3,64px);gap:8px}
 #acts button{height:64px;border-radius:50%;background:rgba(10,14,26,.78);border:2px solid rgba(255,255,255,.3);font-size:14px;line-height:1.05;padding:0}
 #acts button.hot{background:var(--yel);color:#111}
-#modal{position:fixed;inset:0;display:grid;place-items:center;z-index:20;background:rgba(4,6,12,.45);padding:16px}
+#modal{position:fixed;inset:0;display:grid;place-items:center;z-index:20;background:rgba(4,6,12,.45);padding:16px}#modal.top{z-index:45}
 .card{width:min(520px,100%);background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.5);max-height:92vh;overflow:auto}
 .card h2{margin:0 0 4px;font:400 30px/1.1 "Graduate",serif;color:var(--yel)}
 .card p{margin:6px 0 14px;color:var(--quiet);font-weight:500}
@@ -2001,11 +2001,12 @@ function updateFlight(dt) {
   const dd = near(def, p => (p.grp !== 'DE' && p.grp !== 'DT') || mine(p), p => mine(p) ? (play.jumpT > 0 ? 0.9 : 0.35) : 0);
   const intercept = p => { if (!G.dlive) G.stats.int++; else if (p === G.ctlD) hype(1); if (!G.pat && !G.tut) return startIntReturn(p); play.flight = null; p.hasBall = true; play.ballOwner = p; endPlay({ kind: 'int', x: p.pos.x, z: p.pos.z, who: p }); if (G.tut) p.setMode('celebrate'); else play.intCeleb = interceptionCeleb(p, def); tutEvent('airEnd', 'int'); };
   if (dd && dd.d < 1.0 && (!rr || dd.d < rr.d - 0.2)) {
-    if (chance(0.3 + 0.06 * dd.p.stars + (DIFF() - 1) * (G.dlive ? -1 : 1) - (f.bullet ? 0.08 : 0) + (mine(dd.p) && play.jumpT > 0 ? 0.15 : 0))) return intercept(dd.p);
+    if (chance((G.dlive ? 0.3 : 0.2) + 0.06 * dd.p.stars + (DIFF() - 1) * (G.dlive ? -1 : 1) - (f.bullet ? 0.08 : 0) + (mine(dd.p) && play.jumpT > 0 ? 0.15 : 0))) return intercept(dd.p); // (your throws are picked off less)
     flash(mine(dd.p) ? 'You broke it up!' : 'Broken up!'); dd.p.setMode('catch'); return;
   }
-  if (rr && rr.d < 1.6) {
-    let pc = (G.tut && !G.dlive ? 0.2 : 0) + 0.74 + 0.055 * rr.p.stars + (rr.p.star ? 0.04 : 0) + ((G.morale ?? 60) - 55) / 900 - (rr.d > 1.0 ? 0.14 : 0) - (f.bullet ? 0.04 : 0);
+  const reach = G.dlive ? 1.6 : 2.1; // your receivers reach a little further for your throws
+  if (rr && rr.d < reach) {
+    let pc = (G.tut && !G.dlive ? 0.2 : 0) + (G.dlive ? 0.74 : 0.8) + 0.055 * rr.p.stars + (rr.p.star ? 0.04 : 0) + ((G.morale ?? 60) - 55) / 900 - (rr.d > (G.dlive ? 1.0 : 1.4) ? 0.12 : 0) - (f.bullet ? 0.04 : 0);
     if (dd && dd.d < 1.6) pc -= 0.22 - 0.03 * (rr.p.stars - dd.p.stars);
     if (chance(clamp(pc, 0.15, 0.98))) {
       const r = rr.p; play.flight = null; play.catchSpot = r.pos.x; if (!G.dlive) G.stats.comp++;
@@ -2015,7 +2016,7 @@ function updateFlight(dt) {
       flash(r.diving > 0 ? 'Diving catch!' : r.star ? 'Star catch!' : 'Caught it!'); hype(0.6); tutEvent('catch'); tutEvent('airEnd', 'catch');
       return;
     }
-    if (dd && dd.d < 1.6 && chance(0.18) && !G.tut) return intercept(dd.p);
+    if (dd && dd.d < 1.6 && chance(G.dlive ? 0.18 : 0.1) && !G.tut) return intercept(dd.p);
     flash('Dropped!'); rr.p.setMode('catch');
   }
 }
@@ -3897,6 +3898,7 @@ function pickReceiver(ev) {
   }
   return best;
 }
+const AIM_ASSIST = 4.5; // aim within this many yards of a receiver and the throw is led to him
 function aimAt(ev) {
   let pt = groundAt(ev);
   const scr = pickReceiver(ev);
@@ -3904,7 +3906,7 @@ function aimAt(ev) {
     const dx = ray.ray.direction.x, dz = ray.ray.direction.z, l = Math.hypot(dx, dz); if (l < 1e-3 && !scr) return;
     pt = scr ? scr.pos.clone() : new V3(O.QB.pos.x + dx / l * armRange(), 1, O.QB.pos.z + dz / l * armRange());
   }
-  let lock = null, ld = 3.0; // the receiver the throw is meant for: whoever is nearest the aim. The aim itself never snaps to him
+  let lock = null, ld = AIM_ASSIST; // the receiver the throw is meant for: whoever is nearest the aim (his ring lights up). The aim moves freely; let go and the ball goes to where he'll be
   for (const r of eligible()) { if (!r.route || r.down) continue; const d = hdist(r.pos, pt); if (d < ld) { ld = d; lock = r; } }
   aiming.lock = lock; aiming.raw = pt; aiming.free = true;
   aiming.run = false;
@@ -4463,7 +4465,7 @@ cvs.addEventListener('pointerup', e => {
   if (mode !== 'live' || !play || play.phase !== 'dropback') return;
   if (a.fromSnap && performance.now() - a.t0 < 220 && Math.hypot(e.clientX - a.x0, e.clientY - a.y0) < 10) return; // a quick tap only snaps the ball
   const bullet = a.bullet || bulletOn();
-  if (a.target && hdist(O.QB.pos, a.target) > 2.5) { if (O.QB.hasBall) queueThrow(a.target, bullet, a.lock, a.free); else play.queued = { target: a.target.clone(), bullet, lock: a.lock, free: a.free }; }
+  if (a.target && hdist(O.QB.pos, a.target) > 2.5) { if (O.QB.hasBall) queueThrow(a.target, bullet, a.lock, a.free && !a.lock); else play.queued = { target: a.target.clone(), bullet, lock: a.lock, free: !a.lock && a.free }; }
 });
 cvs.addEventListener('pointerleave', () => { if (!aiming && !xh.on) lookX = 0; if (xh.soft) { xh.soft = false; drawXhair(); } });
 cvs.addEventListener('pointercancel', e => { if (aiming && e.pointerId === aiming.id) { aiming = null; hideAim(); } });
@@ -4653,7 +4655,7 @@ function howTo(sec = 'basics') {
       <div><h3>The screen</h3><p>Scoreboard and clock at the top, with the down and distance in the yellow bar and the controls you need right now under it. The mini map at the top left shows every player and your routes; the number next to each receiver is his quick-throw key.${isTouch ? '' : ' While you play, the mouse stays in the game and a crosshair shows where it points: Esc frees it and pauses.'}</p></div>
       <div><h3>Difficulty</h3><p>Hard: defenders contain the edges and spy your quarterback. Easy gives you more room to run.</p></div>`],
     offense: ['Offense', `<div><h3>Before the snap</h3><dl><dt>Space / click the field</dt><dd>Snap a pass play. Keep holding and drag onto a receiver to throw.</dd><dt>R</dt><dd>Hand off to the running back (or click him, or the Hand off button under the play list).</dd><dt>C</dt><dd>Audible: a new formation with new routes (3 a game).</dd><dt>T</dt><dd>Timeout, 2 a half. During a play it stops the clock when the play ends.</dd><dt>V</dt><dd>Camera: behind the play or first person.</dd></dl></div>
-      <div><h3>Quarterback</h3><dl><dt>W A S D</dt><dd>Move him. Run him past the line of scrimmage and he takes off: your blockers turn and clear the way.</dd><dt>Click a receiver</dt><dd>Locks on and shows the ball's path; let go to throw. Green diamonds mean open, yellow tight, red covered. A half circle shows how far he can throw.</dd><dt>1 to 5</dt><dd>Throw to that receiver in the play list.</dd><dt>R</dt><dd>After the snap: throw to the running back, while he's still behind the line.</dd><dt>Shift</dt><dd>Sprint while the bar lasts.</dd></dl></div>
+      <div><h3>Quarterback</h3><dl><dt>W A S D</dt><dd>Move him. Run him past the line of scrimmage and he takes off: your blockers turn and clear the way.</dd><dt>Click a receiver</dt><dd>Shows the ball's path; let go to throw. Anywhere near him counts (his ring lights up): the ball is led to where he's going. Green diamonds mean open, yellow tight, red covered. A half circle shows how far he can throw.</dd><dt>1 to 5</dt><dd>Throw to that receiver in the play list.</dd><dt>R</dt><dd>After the snap: throw to the running back, while he's still behind the line.</dd><dt>Shift</dt><dd>Sprint while the bar lasts.</dd></dl></div>
       <div><h3>Ball in the air</h3><dl><dt>W A S D</dt><dd>Run your receiver to the ring where it comes down.</dd><dt>Space</dt><dd>Diving catch.</dd></dl></div>
       <div><h3>With the ball</h3><dl><dt>W A S D</dt><dd>Run. Let go and he stops: he only moves when you move him. In first person W runs the way you look, and moving the mouse turns you.</dd><dt>E</dt><dd>A move: a juke away from the nearest tackler, or a spin when one is right in front of you.</dd><dt>Space</dt><dd>Dive two yards forward (over the goal line, it's a touchdown).</dd><dt>Shift</dt><dd>Sprint.</dd><dt>Stiff arm</dt><dd>Happens on its own, more for better players. ★ players have surer hands and sharper cuts.</dd></dl></div>`],
     kicks: ['Kicks and returns', `<div><h3>Field goals</h3><p>Space (or tap) stops the power bar, then stops the arrow swinging between the posts. Watch the wind.</p></div>
@@ -5592,7 +5594,7 @@ const TIPS = [
   ['In first person, W runs the way you look. Move the mouse to turn while you carry the ball.', 'Push the stick up to run up the field, sideways to cut.'],
   ['While you play, the mouse stays in the game and a crosshair shows where it points. Esc frees it and pauses; Resume locks it again. Don\'t want it? Set Mouse to Free on the setup screen.', 'Tap the Pause button any time: the game clock and the play clock both stop.'],
   ['Throw an interception and the play isn\'t over: chase him down with W A S D, press E to switch to the man closest to him, and Space to dive at him.', 'Throw an interception and the play isn\'t over: chase him down with the joystick, Switch to the man closest to him, and Dive at him.'],
-  ['Press on a receiver and drag to lock on, then let go to throw. The game slows a little while you aim.', 'Touch a receiver to lock on, then let go to throw. The game slows a little while you aim.'],
+  ['Aim near a receiver (his ring lights up) and let go: the ball is led to where he\'s going. The game slows a little while you aim.', 'Touch near a receiver (his ring lights up) and let go: the ball is led to where he\'s going. The game slows a little while you aim.'],
   ['Hold Shift to sprint. Every player has his own sprint bar, and it fills up again every play.', 'Hold the Sprint button to sprint. Every player has his own sprint bar, and it fills up again every play.'],
   ['With the ball, E makes a move for you: a juke, or a spin when a tackler is right in front. Space dives for two more yards.', 'With the ball, the Move button makes a juke or a spin for you, and Dive stretches for two more yards.'],
   ['Press C to audible: your offense shifts into a new formation with new routes. You get three a game.', 'Tap Audible before the snap: your offense shifts into a new formation with new routes. You get three a game.'],
@@ -5969,11 +5971,20 @@ function tutAfterPlay(r, spot) {
   tutEvent('playEnd', { kind, res: r.kind });
 }
 $('#mTut').addEventListener('click', () => startTutorial(false));
-// first visit in this browser: straight into the tutorial (players who already have a saved game are left alone)
+// first visit in this browser: the start screen comes up with a box saying the tutorial is next, and five seconds later
+// (or on "Start now") the tutorial begins. Players who already have a saved game are left alone.
 // (automated test browsers skip this unless a test asks for it)
+function tutIntro(secs) {
+  let left = secs, done = false, iv = 0;
+  const say = n => `First, a short tutorial so you know the controls. It starts in ${n} second${n === 1 ? '' : 's'}.`;
+  const go = () => { if (done) return; done = true; clearInterval(iv); $('#modal').classList.remove('top'); if (ui.modalOpen) { ui.modalOpen = false; show('#modal', false); } if (mode === 'menu' && !tut.on) startTutorial(true); };
+  ui.modal('Welcome to Gridiron Drive!', say(left), [{ label: 'Start now', sub: '', fn: go }], 0);
+  $('#modal').classList.add('top'); // (over the start screen)
+  iv = setInterval(() => { left--; const p = $('#mCard p'); if (p && !done) p.textContent = say(Math.max(left, 0)); if (left <= 0) go(); }, 1000);
+}
 if (!store.load('gd3d-tutdone') && (!navigator.webdriver || window.__gdForceTut)) {
   if (store.load('gd3d-career')) store.save('gd3d-tutdone', 1);
-  else setTimeout(() => { if (mode === 'menu' && !tut.on) startTutorial(true); }, 400);
+  else setTimeout(() => { if (mode === 'menu' && !tut.on) tutIntro(5); }, 400);
 }
 window.__gd.tutGo = i => tutGo(i); // test hook
 window.__gd.kickoffTo = (r, f) => kickoffTo(r, f); window.__gd.snap = t => snap(t); // test hooks
