@@ -29,7 +29,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 </style>
 </head>
 <body>
-<div id="ver" aria-label="Version">v1.49</div>
+<div id="ver" aria-label="Version">v1.50</div>
 <style>
 #stage{position:fixed;inset:0}#stage canvas{display:block;width:100%;height:100%}
 #hud{position:fixed;top:10px;left:50%;transform:translateX(-50%);width:max-content;max-width:98vw;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;z-index:5}
@@ -1953,7 +1953,7 @@ function releaseBall(pd) {
   const pressured = def.some(x => !x.engaged && !x.down && hdist(x.pos, QB.pos) < 3);
   // how far off target it can sail: less for a better quarterback, more on the run, under pressure or past his range, and
   // less when you've locked on to a receiver
-  const err = 0.65 * (pd.lock ? 0.8 : 1) * (1 - 0.08 * (G.dlive ? 0 : G.film || 0)) * d * (0.006 + (5 - (G.dlive ? QB.stars : G.roster.QB.stars)) * 0.006) * (moving ? 1.5 : 1) * (pressured ? 1.4 : 1) * (pd.bullet ? 0.85 : 1) * (cr.over ? 1.8 : 1);
+  const err = 0.65 * (pd.lock ? 0.45 : 1) * (1 - 0.08 * (G.dlive ? 0 : G.film || 0)) * d * (0.006 + (5 - (G.dlive ? QB.stars : G.roster.QB.stars)) * 0.006) * (moving ? 1.5 : 1) * (pressured ? 1.4 : 1) * (pd.bullet ? 0.85 : 1) * (cr.over ? 1.8 : 1);
   const ang = Math.random() * Math.PI * 2, mag = err * Math.sqrt(Math.random());
   const to = new V3(target.x + Math.cos(ang) * mag, 1.25, target.z + Math.sin(ang) * mag);
   const T = flightTime(d, pd.bullet), apex = apexFor(d, pd.bullet);
@@ -1970,7 +1970,7 @@ function releaseBall(pd) {
   // a defender breaks on the throw only if he's in the area or covering that man; the rest keep their coverage,
   // so a receiver who has beaten his man catches it in open grass and can run
   const manOf = { CB1: O.WR1, CB2: O.WR2, S1: O.WR3, LBS: O.TE, LBW: O.RB };
-  for (const x of def) { x.react = rnd(0.25, 0.5) / DIFF(); x.breakOn = !x.engaged && (hdist(x.pos, to) < 6 + 1.5 * settings.diff || (best && manOf[x.role] === best && hdist(x.pos, best.pos) < 4)); }
+  for (const x of def) { x.react = rnd(0.35, 0.6) / DIFF(); x.breakOn = !x.engaged && (hdist(x.pos, to) < 6 + 1.5 * settings.diff || (best && manOf[x.role] === best && hdist(x.pos, best.pos) < 4)); }
   ui.setPhase(); renderPlaylist();
 }
 const tmpV = new V3();
@@ -3887,7 +3887,7 @@ const _pp = new V3();
 // (a generous radius, and once you're on a man you stay on him until you clearly move to someone else)
 function pickReceiver(ev) {
   const r = renderer.domElement.getBoundingClientRect(), mx = ev.clientX - r.left, my = ev.clientY - r.top;
-  const R = Math.max(64, r.height * 0.11), cur = aiming && aiming.lock;
+  const R = Math.max(80, r.height * 0.14), cur = aiming && aiming.lock; // (generous: a receiver near the pointer counts)
   let best = null, bd = R;
   for (const p of eligible()) {
     if (!p.route || p.down) continue;
@@ -3906,8 +3906,10 @@ function aimAt(ev) {
     const dx = ray.ray.direction.x, dz = ray.ray.direction.z, l = Math.hypot(dx, dz); if (l < 1e-3 && !scr) return;
     pt = scr ? scr.pos.clone() : new V3(O.QB.pos.x + dx / l * armRange(), 1, O.QB.pos.z + dz / l * armRange());
   }
-  let lock = null, ld = AIM_ASSIST; // the receiver the throw is meant for: whoever is nearest the aim (his ring lights up). The aim moves freely; let go and the ball goes to where he'll be
-  for (const r of eligible()) { if (!r.route || r.down) continue; const d = hdist(r.pos, pt); if (d < ld) { ld = d; lock = r; } }
+  // the receiver the throw is meant for (his ring lights up): the one drawn nearest the pointer on the screen, or else
+  // the one nearest the aim on the grass. The aim moves freely; let go and the ball goes to where he'll be
+  let lock = scr || null, ld = AIM_ASSIST;
+  if (!lock) for (const r of eligible()) { if (!r.route || r.down) continue; const d = hdist(r.pos, pt); if (d < ld) { ld = d; lock = r; } }
   aiming.lock = lock; aiming.raw = pt; aiming.free = true;
   aiming.run = false;
   updateAimTarget(); drawAim();
@@ -3915,7 +3917,7 @@ function aimAt(ev) {
 function updateAimTarget() {
   if (!aiming) return;
   const QB = O.QB, bullet = aiming.bullet || bulletOn();
-  if (aiming.lock && !aiming.free) aiming.target = leadFor(aiming.lock, QB.pos, bullet, 0);
+  if (aiming.lock) aiming.target = leadFor(aiming.lock, QB.pos, bullet, 0); // locked on: the dots show where the ball will really go
   else if (aiming.raw) {
     const pt = aiming.raw.clone();
     pt.z = clamp(pt.z, -HALF_W - 1, HALF_W + 1); pt.y = 1.25; aiming.target = pt;
@@ -5799,9 +5801,9 @@ const TUT_STEPS = [
     body: () => `This is a <b>practice field</b>: no defense, no clock, no score, and only the teammates each step needs.<br><br>In a real game you play <b>offense</b>: march the ball down the field and score. When the other team has the ball, their drive plays out for you. Each step here waits for you to try it.` },
   { id: 'screen', title: 'Reading the screen', next: true, hi: ['#downBar', '#miniWrap', '#bView'],
     body: () => `In a real game the scoreboard and clock sit at the top.<br><b>Yellow bar:</b> down and distance. "1st &amp; 10" means your first of four tries to gain 10 yards.<br><b>Top left:</b> the mini map shows every player, your routes and the play list. The number next to each receiver is his quick-throw key.<br><b>Top right:</b> the camera button. ${K('Press <kbd>V</kbd>', 'Tap it')} to switch between first person and the view from behind the play.` },
-  { id: 'throw', title: 'Snap and throw', wait: 'throw', slow: true,
-    body: () => K(`<b>Press</b> on the field to snap the ball and <b>keep holding</b>. <b>Drag</b> onto a receiver: a yellow ring locks on and the dots show where the ball will go. <b>Let go</b> to throw.<br><br>Or press <kbd>Space</kbd> to snap, then <kbd>1</kbd> to <kbd>5</kbd> to throw to that receiver. <kbd>W A S D</kbd> moves the quarterback.<br><br>Green diamonds over receivers mean open, yellow tight, red covered.`,
-      `<b>Press</b> on the field to snap the ball and <b>keep your finger down</b>. <b>Drag</b> onto a receiver: a yellow ring locks on and the dots show where the ball will go. <b>Lift</b> to throw.<br><br>Green diamonds over receivers mean open, yellow tight, red covered.`) },
+  { id: 'throw', title: 'Snap and throw', wait: 'throw',
+    body: () => K(`This play is just like a real game: both teams are on the field. <b>Press</b> on the field to snap the ball and <b>keep holding</b>. <b>Drag</b> near a receiver: a yellow ring locks on and the dots show where the ball will go. <b>Let go</b> to throw.<br><br>Or press <kbd>Space</kbd> to snap, then <kbd>1</kbd> to <kbd>5</kbd> to throw to that receiver. <kbd>W A S D</kbd> moves the quarterback.<br><br>Green diamonds over receivers mean open, yellow tight, red covered.`,
+      `This play is just like a real game: both teams are on the field. <b>Press</b> on the field to snap the ball and <b>keep your finger down</b>. <b>Drag</b> near a receiver: a yellow ring locks on and the dots show where the ball will go. <b>Lift</b> to throw.<br><br>Green diamonds over receivers mean open, yellow tight, red covered.`) },
   { id: 'catch', title: 'Go get the ball', wait: 'airEnd', slow: true,
     body: () => `The ball is in the air, and the game slows down so you can practise. <b>You now control the receiver it was thrown to</b> (yellow ring under him). The white ring on the grass is where the ball comes down.<br><br>${K('Steer him there with <kbd>W A S D</kbd> or the arrow keys. In first person the view moves just behind him so you can see the catch, and <kbd>W</kbd> runs straight at the ring. <kbd>Space</kbd> dives for it.', 'Steer him there with the joystick. The dive button stretches for it.')}<br><br>If you let go, he stops where he is.` },
   { id: 'yac', title: 'Run after the catch', wait: 'playEnd',
@@ -5831,10 +5833,8 @@ const TUT_STEPS = [
   { id: 'tools', title: 'Before the snap', next: true,
     body: () => K(`<kbd>C</kbd> <b>Audible</b>: the offense shifts into a new formation, with new routes and a new run call, 3 a game.<br><kbd>T</kbd> <b>Timeout</b>, 2 each half: stops the clock after the play. Call it before the snap or during the play and the clock stops at the whistle.<br><kbd>V</kbd> camera.<br><br>The clock follows NFL rules: incompletions, scores, turnovers, timeouts and the two-minute warning stop it until the snap; out of bounds does too, but only late in each half. Overtime gives both teams the ball, then the next score wins.`,
       `<b>Audible</b>: the offense shifts into a new formation, with new routes and a new run call, 3 a game.<br><b>Timeout</b>, 2 each half: stops the clock after the play. Tap the timeouts under the score before the snap or during the play and the clock stops at the whistle.<br><br>Incompletions, scores, turnovers, timeouts and the two-minute warning stop the clock until the snap; out of bounds does too, but only late in each half. Overtime gives both teams the ball, then the next score wins.`) },
-  { id: 'career', title: 'Career mode', next: true,
-    body: () => `Pick a team and play a season. Wins earn <b>booster points</b> from your supporters; more fans mean more points per win. Spend them in <b>Upgrades</b> (players by half a star, plus conditioning for longer sprints, a bigger playbook, a film room and a weight room), sign players from the <b>Free agents</b> tab, improve the stadium and training in the <b>Front office</b>, or hold a team meeting for morale, which helps catching and ball security. Players age each season: young ones can grow, older ones can slip.<br><br>Your three best receivers and backs wear a <b>★</b>. They catch with their hands, cut sharper and stiff-arm more. The top four teams make the playoffs.` },
-  { id: 'done', title: "You're ready", end: true,
-    body: () => `That's the whole game. Good luck out there.` },
+  { id: 'career', title: 'Career mode, and you\'re ready', end: true,
+    body: () => `Pick a team and play a season. Wins earn <b>booster points</b> from your supporters; more fans mean more points per win. Spend them in <b>Upgrades</b> (players by half a star, plus conditioning for longer sprints, a bigger playbook, a film room and a weight room), sign players from the <b>Free agents</b> tab, improve the stadium and training in the <b>Front office</b>, or hold a team meeting for morale, which helps catching and ball security. Players age each season: young ones can grow, older ones can slip.<br><br>Your three best receivers and backs wear a <b>★</b>. They catch with their hands, cut sharper and stiff-arm more. The top four teams make the playoffs.<br><br>That's the whole game. Good luck out there.` },
 ];
 function tutSpot(los, down, then) { // put the ball where a step needs it
   G.los = los; G.down = down; G.firstLine = Math.min(los + 10, 100); G.ballZ = 0; G.poss = 'user';
@@ -5843,6 +5843,7 @@ function tutSpot(los, down, then) { // put the ball where a step needs it
 // who is on the field for each step
 function tutCast() {
   const id = tut.on ? TUT_STEPS[tut.i].id : '';
+  if (id === 'throw' || id === 'catch' || id === 'yac') return null; // the first pass is a real play: both whole teams
   return id === 'run' ? ['QB', 'C', 'RB'] : id === 'quick' || id === 'fourth' ? ['QB', 'C', 'RB', 'WR1'] : ['QB', 'C', 'WR1', 'WR2'];
 }
 function tutDefDrill() { // a practice snap on defense: their whole offense against your whole defense
@@ -5930,6 +5931,7 @@ function tutEvent(ev, data) {
   if (ev === 'throw') tut.caught = false;
   if (ev === 'catch') tut.caught = true;
   if (s.id === 'throw' && ev === 'throw') return tutGo(tut.i + 1);
+  if (s.id === 'throw' && ev === 'playEnd') { tut.note = data && data.res === 'sack' ? 'Sacked! The defense rushes, just like in a game: let go a little sooner. Snap and try again.' : 'No pass that time. Snap and throw to a receiver.'; return tutRender(); }
   if (s.id === 'dcall' && ev === 'dcall') return tutGo(tut.i + 1);
   if (s.id === 'catch' && ev === 'airEnd') {
     if (data === 'catch') return tutGo(tut.i + 1);
@@ -6371,7 +6373,8 @@ function mpShowFinal(sc) {
   drawBoard(G.home, G.away, us, them, 'FINAL'); camMode = 'orbit'; ball.visible = false; losLine.visible = fdLine.visible = false; ctlRing.visible = false;
   const msg = `${name} ${us} · ${G.away.name} ${them}`;
   setTimeout(() => { if (mpS === s) mpLeave(); }, 1500);
-  later(0.2, () => ui.modal(res === 'W' ? 'You win!' : res === 'L' ? 'Final' : 'Tie game', msg, [{ label: 'Find another match', sub: '', fn: () => mpScreen(true) }, { label: 'Main menu', sub: '', fn: showMenu }], 0));
+  const g0 = G; // (a real timer: the game's own timers wait while a box such as the fourth-down call is open, and the final replaces that box)
+  setTimeout(() => { if (G === g0 && mode === 'over') ui.modal(res === 'W' ? 'You win!' : res === 'L' ? 'Final' : 'Tie game', msg, [{ label: 'Find another match', sub: '', fn: () => mpScreen(true) }, { label: 'Main menu', sub: '', fn: showMenu }], 0); }, 200);
 }
 
 // ---------- guest: drawing what the host sends ----------
