@@ -29,7 +29,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 </style>
 </head>
 <body>
-<div id="ver" aria-label="Version">v1.47</div>
+<div id="ver" aria-label="Version">v1.48</div>
 <style>
 #stage{position:fixed;inset:0}#stage canvas{display:block;width:100%;height:100%}
 #hud{position:fixed;top:10px;left:50%;transform:translateX(-50%);width:max-content;max-width:98vw;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;z-index:5}
@@ -4213,9 +4213,9 @@ const ui = {
       dpre: k ? 'You\'re on defense. Pick a call in the play list; Switch changes your player. Don\'t cross the line before the snap.' : 'Defense: <kbd>1</kbd>-<kbd>4</kbd> pick a call · <kbd>E</kbd> switch player · <kbd>W A S D</kbd> move him (stay behind the line)',
       dlive: k ? 'Joystick moves your defender. Switch: the man nearest the ball. Dive tackles; Jump goes for a pass.' : '<kbd>W A S D</kbd> move · <kbd>E</kbd> switch to the man nearest the ball · <kbd>Space</kbd> dive tackle, or jump for a pass · <kbd>Shift</kbd> sprint' };
     h.mpwr = k ? 'You have the X receiver: the joystick runs his route, and when the ball comes to him, runs him to the ring. Move jukes, Dive dives.' : 'You have the X receiver: <kbd>W A S D</kbd> run your route · when the ball comes to you, run to the ring · <kbd>E</kbd> juke · <kbd>Space</kbd> dive';
-    h.mpwait = 'Your partner has the ball';
+    h.mpwait = G && G.mp && G.mp.h2h ? 'The other player has the ball' : 'Your partner has the ball';
     let key = mode === 'live' && play && play.phase === 'intret' ? (G.dlive ? 'irun' : 'ichase') : G.dlive && mode === 'presnap' ? 'dpre' : G.dlive && (mode === 'live' || mode === 'dead') ? 'dlive' : mode === 'presnap' ? 'presnap' : covering ? 'cover' : mode === 'kick' ? (kick && kick.punt && kick.stage === 'fly' ? '' : 'kick') : mode === 'sim' ? 'sim' : play && (mode === 'live' || mode === 'dead') ? (play.kind === 'return' && play.phase === 'kickair' ? 'ret' : play.kind === 'return' && (play.phase === 'roll' || play.phase === 'loose') ? play.phase : play.phase === 'air' ? 'air' : play.phase === 'run' || play.phase === 'handoff' ? 'run' : 'dropback') : '';
-    if (mpG && !G.dlive) key = G.mp.coop && ['presnap', 'live', 'dead'].includes(mode) && !G.returning ? 'mpwr' : 'mpwait';
+    if (mpG && (!G.dlive || G.mp.view === 'w')) key = G.mp.coop && !G.dlive && ['presnap', 'live', 'dead'].includes(mode) && !G.returning ? 'mpwr' : 'mpwait';
     $('#hint').innerHTML = h[key] || '';
     show('#hint', inGame && !!h[key] && !(isTouch && (key === 'run' || key === 'dropback' || key === 'dlive') && window.innerWidth < 900));
   },
@@ -6015,10 +6015,12 @@ async function mpJoin(name, opts) { // opts: { key, onPresence(list), onMsg(e, d
   const ch = sb.channel('gd3d-' + name, { config: { broadcast: { self: false, ack: false }, presence: { key: opts.key || '' } } });
   if (opts.onPresence) ch.on('presence', { event: 'sync' }, () => { const st = ch.presenceState(), list = []; for (const k in st) for (const m of st[k]) list.push(m); opts.onPresence(list); });
   ch.on('broadcast', { event: 'm' }, ({ payload }) => { if (payload && opts.onMsg) opts.onMsg(payload.e, payload.d); });
-  await new Promise((ok, fail) => {
-    const to = setTimeout(() => fail(new Error('timeout')), 12000);
-    ch.subscribe(st => { if (st === 'SUBSCRIBED') { clearTimeout(to); ok(); } else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT' || st === 'CLOSED') { clearTimeout(to); fail(new Error(st)); } });
-  });
+  try {
+    await new Promise((ok, fail) => {
+      const to = setTimeout(() => fail(new Error('timeout')), 25000); // (the first connection after a quiet spell can take a while)
+      ch.subscribe(st => { if (st === 'SUBSCRIBED') { clearTimeout(to); ok(); } else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT' || st === 'CLOSED') { clearTimeout(to); fail(new Error(st)); } });
+    });
+  } catch (err) { try { sb.removeChannel(ch); } catch (_) {} throw err; } // (or "Try again" would find the dead channel)
   return { send: (e, d) => ch.send({ type: 'broadcast', event: 'm', payload: { e, d } }), track: s => ch.track(s), untrack: () => ch.untrack(), leave: () => { try { sb.removeChannel(ch); } catch (_) {} } };
 }
 function mpJoinLocal(name, opts) {
@@ -6388,6 +6390,7 @@ function mpOnSnap(s, d) {
   if (before === 2 && G.qtr === 3) G.toLeft = G.toMax; // halftime: your timeouts are back
   if (mode !== d.m) { mode = d.m; s.modeChanged = true; }
   if (d.rv !== s.rv) s.needRoster = (s.needRoster || 0) + 1; else s.needRoster = 0;
+  if (s.view !== d.v) s.modeChanged = true; // (the line of controls changes with it)
   s.ph = d.ph; s.pk = d.pk; s.view = d.v; s.ctlIdx = d.c; s.carIdx = d.car; s.tg = d.tg; s.ko = d.ko;
   s.hud = s.h2h && d.pk === 'return' ? [d.ko ? 'Kickoff' : 'Punt', `${G.away.name} return`] : s.h2h && d.m === 'kick' ? ['Kick', `${G.away.name} ball`] : null;
 }
